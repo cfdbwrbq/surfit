@@ -21,8 +21,9 @@ What disappears
 - The ``.tcl`` examples and the Tcl-only regression tools:
   ``run_tcl_suite.py`` and the parity, name-matching and command checks that
   needed ``tclsh``.
-- The Tcl variables traced into the engine's globals; settings such as ``tol``
-  are now Python arguments or Session attributes.
+- The Tcl-specific command wrappers and interpreter bindings; internal
+  thread-local engine state is no longer exposed as Tcl variables. Settings
+  such as ``tol`` are Python arguments or Session attributes.
 
 Moving a script
 ---------------

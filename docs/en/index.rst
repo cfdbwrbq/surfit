@@ -23,8 +23,8 @@ Features
   per-node support, PSF measurement, typed point diagnostics and provenance.
 * Many data formats: the native surfit data file, Surfer grids, GMT, Grass,
   ArcGIS, xyz, shapefile, BLN, JPEG and BMP.
-* Python package with numpy in and out.  The original Tcl front end is
-  deprecated and removed in 3.8.
+* Python package with numpy in and out.  The optional Tcl front end was removed
+  in 3.8; see :doc:`migration`.
 
 ---
 
@@ -84,7 +84,7 @@ What the terms mean and how the engine works:
 Reference
 ---------
 
-Data types, commands, file formats, and the deprecated Tcl front end:
+Data types, commands, file formats, and the 3.8 Tcl removal note:
 
 .. toctree::
    :maxdepth: 2
@@ -93,7 +93,6 @@ Data types, commands, file formats, and the deprecated Tcl front end:
    commands
    formats
    migration
-   tcl
 
 Background
 ----------

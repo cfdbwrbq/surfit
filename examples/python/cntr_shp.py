@@ -1,4 +1,4 @@
-"""The contour shapefile round trip -- examples/surfit_io/shp/cntr_shp.tcl.
+"""The contour shapefile round trip, written in Python.
 
     python3 examples/python/cntr_shp.py
 

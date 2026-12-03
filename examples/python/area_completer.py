@@ -1,4 +1,4 @@
-"""The area_completer example -- examples/surfit/tests/area_completer.tcl.
+"""The area_completer example, written in Python.
 
     python3 examples/python/area_completer.py
 

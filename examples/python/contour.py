@@ -1,4 +1,4 @@
-"""The contour example -- examples/surfit/tests/contour.tcl, written in Python.
+"""The contour example, written in Python.
 
     python3 examples/python/contour.py
 

@@ -1,4 +1,4 @@
-"""The weighted terrain example -- examples/globe/dem_add.tcl, written in Python.
+"""The weighted terrain example, written in Python.
 
     python3 examples/python/dem_add.py
 

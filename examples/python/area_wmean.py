@@ -1,4 +1,4 @@
-"""The area_wmean example -- examples/surfit/tests/area_wmean.tcl.
+"""The area_wmean example, written in Python.
 
     python3 examples/python/area_wmean.py
 

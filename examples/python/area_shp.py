@@ -1,4 +1,4 @@
-"""The area shapefile round trip -- examples/surfit_io/shp/area_shp.tcl.
+"""The area shapefile round trip, written in Python.
 
     python3 examples/python/area_shp.py
 

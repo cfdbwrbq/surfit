@@ -1,15 +1,11 @@
 #!/usr/bin/env python3
-"""Acceptance checks for the L1 Python bindings.
+"""Acceptance checks for the Python bindings.
 
-The bindings reuse the C++ API layer that the Tcl commands are generated from,
-so the same gridding task must produce the same answer through both front ends.
+The bindings must return exactly the surface they solved and stored: the
+``values()`` array is compared with the coefficient block of the ``.dat`` file
+the same run wrote, in row-major ``(count_y, count_x)`` order.
 
-Check 1 (parity): runs examples/surfit/tests/area.tcl through tclsh and the same
-sequence through the bindings, then verifies that both produce a byte-identical
-surfit data file and that surf_values() returns exactly the coefficient block
-stored in that file, in row-major (count_y, count_x) order.
-
-Check 2 (numpy in/out): registers a numpy array as a surface and reads it back.
+A second check registers a numpy array as a surface and reads it back.
 
 Environment:
   SURFIT_BIN  directory holding the built packages and libraries
@@ -18,7 +14,6 @@ Environment:
 Usage: python3 test_parity.py
 """
 import os
-import subprocess
 import sys
 import tempfile
 
@@ -26,9 +21,9 @@ import numpy as np
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.dirname(os.path.abspath(__file__)))))
-BIN = os.environ.get("SURFIT_BIN", os.path.join(os.path.dirname(REPO), "build-cpp", "bin"))
+BIN = os.environ.get("SURFIT_BIN",
+                     os.path.join(os.path.dirname(REPO), "build-cpp", "bin"))
 TESTS = os.path.join(REPO, "examples", "surfit", "tests")
-TCL_TEST = os.path.join(TESTS, "area.tcl")
 
 sys.path.insert(0, BIN)
 
@@ -42,30 +37,15 @@ AREAS = ["area1", "area2", "area3", "area4", "area5"]
 COEFF_TAG = b"coeff\x00"
 
 
-def core_libraries():
-    """The shared libraries the Tcl module needs, next to the built package."""
-    return [name for name in os.listdir(BIN) if name.endswith(".so")]
-
-
-def run_tcl(workdir):
-    """Runs the reference Tcl script; returns the path to its data file."""
-    os.symlink(os.path.join(TESTS, "data"), os.path.join(workdir, "data"))
-    for name in core_libraries():
-        os.symlink(os.path.join(BIN, name), os.path.join(workdir, name))
-
-    env = dict(os.environ, LD_LIBRARY_PATH=BIN)
-    subprocess.run(["tclsh", TCL_TEST], cwd=workdir, env=env, check=True)
-    return os.path.join(workdir, "area.dat")
-
-
-def run_python():
-    """Mirrors area.tcl through the bindings; returns the solved surface."""
+def solve(directory):
+    """Mirrors the area example; returns its values and saved data file."""
     surfit.clear_data()
     surfit.set_map_name("map_area")
-    surfit.set_tol(5.01187e-006)  # `set tol ...` in area.tcl
+    surfit.set_tol(5.01187e-006)
 
     for name in AREAS:
-        assert all(surfit.area_read("data/%s.txt" % name, name)), name
+        assert all(surfit.area_read(
+            os.path.join(TESTS, "data", "%s.txt" % name), name)), name
 
     surfit.grid_get(-12, 12, 0.2, -12, 12, 0.2)
 
@@ -80,9 +60,9 @@ def run_python():
 
     assert surfit.surf_count() == 1, surfit.surf_count()
     assert surfit.surf_names() == ["map_area"], surfit.surf_names()
-    assert all(surfit.surf_save("area.dat", "map_area"))
-
-    return surfit.values("map_area")
+    path = os.path.join(directory, "area.dat")
+    assert all(surfit.surf_save(path, "map_area"))
+    return surfit.values("map_area"), path
 
 
 def coeff_from_file(path):
@@ -98,32 +78,11 @@ def coeff_from_file(path):
     return np.frombuffer(raw, dtype="<f8", count=count, offset=data_at)
 
 
-def check_parity(failures):
-    with tempfile.TemporaryDirectory() as tcl_dir, \
-            tempfile.TemporaryDirectory() as py_dir:
-        tcl_dat = run_tcl(tcl_dir)
-
-        cwd = os.getcwd()
-        os.chdir(py_dir)
-        try:
-            os.symlink(os.path.join(TESTS, "data"), "data")
-            values = run_python()
-            py_dat = os.path.join(py_dir, "area.dat")
-        finally:
-            os.chdir(cwd)
-
-        with open(tcl_dat, "rb") as handle:
-            tcl_bytes = handle.read()
-        with open(py_dat, "rb") as handle:
-            py_bytes = handle.read()
-
-        if tcl_bytes == py_bytes:
-            print("OK   data files are byte-identical (%d bytes)" % len(py_bytes))
-        else:
-            failures.append("data files differ (%d vs %d bytes)"
-                            % (len(tcl_bytes), len(py_bytes)))
-
-        flat = coeff_from_file(py_dat)
+def check_values(failures):
+    """The solved array must match the coefficients stored next to it."""
+    with tempfile.TemporaryDirectory() as directory:
+        values, path = solve(directory)
+        flat = coeff_from_file(path)
         if values.shape != (121, 121):
             failures.append("unexpected array shape %s" % (values.shape,))
         elif np.array_equal(values, flat.reshape(values.shape)):
@@ -164,7 +123,7 @@ def check_numpy_roundtrip(failures):
 
 def main():
     failures = []
-    check_parity(failures)
+    check_values(failures)
     check_numpy_roundtrip(failures)
 
     if failures:

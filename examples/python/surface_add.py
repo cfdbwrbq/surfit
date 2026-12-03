@@ -1,4 +1,4 @@
-"""The surface_add example -- examples/surfit/tests/surface_add.tcl.
+"""The surface_add example, written in Python.
 
     python3 examples/python/surface_add.py
 

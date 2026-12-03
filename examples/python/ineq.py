@@ -1,4 +1,4 @@
-"""The ineq example -- examples/surfit/tests/ineq.tcl.
+"""The ineq example, written in Python.
 
     python3 examples/python/ineq.py
 

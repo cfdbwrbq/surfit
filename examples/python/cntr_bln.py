@@ -1,4 +1,4 @@
-"""The contour BLN round trip -- examples/surfit_io/bln/cntr_bln.tcl.
+"""The contour BLN round trip, written in Python.
 
     python3 examples/python/cntr_bln.py
 

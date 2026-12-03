@@ -218,23 +218,23 @@ WPS runs with the explicit per-file exceptions in `.flake8`; it is a
 project lint policy, not a claim of 100% WPS compliance.
 
 
-The C++ engine (2002–2015) is driven by a Python package and by the original
-Tcl front end. It uses CMOFS: ordered functionals, a penalty loop for
-constraints, and an 8×8 multilevel ladder. The solver is `cg`, `jcg`, `rf`,
-`jacobi` or `ssor`; `tol` is a step tolerance, not a guaranteed error bound.
+The C++ engine (2002–2015) is driven by the Python package. It uses CMOFS:
+ordered functionals, a penalty loop for constraints, and an 8×8 multilevel
+ladder. The solver is `cg`, `jcg`, `rf`, `jacobi` or `ssor`; `tol` is a step
+tolerance, not a guaranteed error bound.
 
-The test suite compares the Python front end with the original Tcl outputs
-byte-for-byte, runs 35 Tcl/Python test scripts, 49 Python examples and 29
-realworld pipelines, and includes a physics/invariance set: translation,
-rotation, linear fields, point order and degenerate inputs. The Tcl front end
-is deprecated; 3.7.x is its last line and 3.8 removes it.
+The test suite runs the Python tests and the Python examples, checks results
+against recorded golden traces from 3.7.2, including the real-world cases, and
+includes a physics/invariance set: translation, rotation, linear fields, point
+order and degenerate inputs. The optional Tcl front end was removed in 3.8;
+3.7.x remains the last line that shipped it.
 
 ```bash
 # Fast self-check: docs, skills, Python API
 python3 ci/selfcheck.py
 
-# Full gate: examples, parity, docs, WPS, wheel smoke test
-ci/check.sh --full
+# Full gate: tests, examples, docs, WPS, wheel smoke test
+ci/check.sh
 ```
 
 ## License
@@ -242,7 +242,7 @@ ci/check.sh --full
 GNU General Public License, version 2. See [LICENSE](LICENSE) and
 [AI_DISCLOSURE.md](AI_DISCLOSURE.md).
 
-The original engine and Tcl front end are by M. V. Dmitrievsky and
+The original engine and its Tcl front end are by M. V. Dmitrievsky and
 V. N. Kutrunov (2002–2015). The 2026 Python port was written by AI coding
 agents under human direction; the maintainer is responsible for the result.
 The vendored CDT triangulation is MPL-2.0.

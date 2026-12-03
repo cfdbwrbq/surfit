@@ -1,4 +1,4 @@
-"""The curve example -- examples/surfit/tests/curve.tcl.
+"""The curve example, written in Python.
 
     python3 examples/python/curve.py
 

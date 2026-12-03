@@ -1,4 +1,4 @@
-"""Physical invariants that do not compare against the Tcl front end."""
+"""Physical invariants that do not compare against a stored reference."""
 
 import os
 import sys

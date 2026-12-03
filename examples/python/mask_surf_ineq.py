@@ -1,4 +1,4 @@
-"""The mask_surf_ineq example -- examples/surfit/tests/mask_surf_ineq.tcl.
+"""The mask_surf_ineq example, written in Python.
 
     python3 examples/python/mask_surf_ineq.py
 

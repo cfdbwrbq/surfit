@@ -1,4 +1,4 @@
-"""The trend example -- examples/surfit/tests/trend.tcl.
+"""The trend example, written in Python.
 
     python3 examples/python/trend.py
 

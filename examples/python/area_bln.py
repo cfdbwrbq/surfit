@@ -1,4 +1,4 @@
-"""The area BLN round trip -- examples/surfit_io/bln/area_bln.tcl.
+"""The area BLN round trip, written in Python.
 
     python3 examples/python/area_bln.py
 

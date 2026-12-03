@@ -1,4 +1,4 @@
-"""The terrain example -- examples/globe/dem.tcl, written in Python.
+"""The terrain example, written in Python.
 
     python3 examples/python/dem.py
 

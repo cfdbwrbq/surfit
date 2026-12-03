@@ -1,4 +1,4 @@
-"""The curve shapefile round trip -- examples/surfit_io/shp/curv_shp.tcl.
+"""The curve shapefile round trip, written in Python.
 
     python3 examples/python/curv_shp.py
 

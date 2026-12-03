@@ -5,7 +5,7 @@ Run it before a release or after changing agent-facing material:
 
     python3 ci/selfcheck.py
 
-It does not replace ci/check.sh --full; it catches broken skill links, bad
+It does not replace ci/check.sh; it catches broken skill links, bad
 frontmatter, a missing docs tree and a wheel/API that is not importable.
 """
 

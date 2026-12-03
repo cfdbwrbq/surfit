@@ -1,4 +1,4 @@
-"""The map_hor_frac example -- examples/freeflow/press2/map_hor_frac.tcl.
+"""The map_hor_frac example, written in Python.
 
     python3 examples/python/map_hor_frac.py
 

@@ -11,11 +11,10 @@ description: >
 # Working with surfit
 
 surfit builds a regular grid from scattered data under **gridding rules**.
-The Python package is a thin wrapper around the same C++ engine as the Tcl
-front end: one Tcl command maps to one Python call, and both produce the same
-result.
+The Python package is a thin wrapper around the C++ engine: one command maps to
+one Python call.
 
-## Interfaces in 3.7.6
+## Interfaces
 
 - **Agent/headless:** the Python API and the `surfit` CLI.  A recipe can be
   inspected without solving, and the solve result can be written as JSON:
@@ -147,8 +146,8 @@ value.
 - `curv_read(path, name)` / `curv_load_shp` then `curve("name")`.
 - `surf_load_grd` / `surf_load` then `surface("name")` uses a surface as data.
 - `mask_read` / `mask_load` then `mask("name")`; `mask_ineq("name")` for bounds.
-- `trend` and `fault` are separate rules; keep the rule order of the Tcl script
-  when porting an example.
+- `trend` and `fault` are separate rules; keep their order when adapting an
+  existing task.
 
 ## Solving, saving, viewing
 
@@ -390,39 +389,9 @@ profile; see `docs/en/development.rst`.
 ## Files and examples
 
 - Example data: `examples/surfit/tests/data`.
-- Python examples: `examples/python`; each has a Tcl original in
-  `examples/surfit/tests` (except `trend_from_numpy`, `progress`, `viewer`,
-  `quality_workflow`, which is Python-only quality tooling).
-- The regression runner keeps the two front ends byte-identical:
-  `src/pysurfit/tests/run_tcl_suite.py`.
-
-## Porting a Tcl script
-
-One call maps to one call; the main differences are Python's explicit
-`Session` and 0-based indexing:
-
-```tcl
-grid -12 12 0.2 -12 12 0.2
-area_read "data/area1.txt" "area1"
-area 10 "area1"
-area_leq 20 "area6"
-completer 1 1.6
-surfit
-```
-
-```python
-task = surfit.Session(map_name="map_area", tol=1e-6)
-task.grid(-12, 12, 0.2, -12, 12, 0.2)
-task.area_read("data/area1.txt", "area1")
-task.area(10, "area1")
-task.area_leq(20, "area6")
-task.completer(1, 1.6)
-task.solve()
-```
-
-Keep the order, especially for conditions. A plain `area` rule without a
-following functional is a hard equality; `area_leq`/`area_geq` need the
-functional after them.
+- Python examples: `examples/python`; each is self-contained and runnable.
+- Golden numeric traces: `src/pysurfit/tests/golden/3.7.2`, run by
+  `src/pysurfit/tests/run_golden.py`.
 
 ## If the result looks empty
 
@@ -444,7 +413,7 @@ Python surface:
 python3 ci/selfcheck.py
 ```
 
-It is fast; `ci/check.sh --full` remains the final gate.
+It is fast; `ci/check.sh` remains the final gate.
 
 This skill covers using the engine only; source build and release steps are
 outside its scope.

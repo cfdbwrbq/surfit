@@ -1,4 +1,4 @@
-"""The mask_mean example -- examples/surfit/tests/mask_mean.tcl.
+"""The mask_mean example, written in Python.
 
     python3 examples/python/mask_mean.py
 

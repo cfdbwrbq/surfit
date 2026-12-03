@@ -1,4 +1,4 @@
-# Generated from Tcl by run_tcl_suite.py --write-python.
+# Generated from the 3.7.2 reference run; no original front end is needed.
 # The original front end is no longer needed to run this script.
 import os
 import surfit

@@ -1,4 +1,4 @@
-"""The flow_cntr example -- examples/freeflow/press1/flow_cntr.tcl.
+"""The flow_cntr example, written in Python.
 
     python3 examples/python/flow_cntr.py
 

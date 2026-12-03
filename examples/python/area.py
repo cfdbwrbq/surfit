@@ -1,4 +1,4 @@
-"""The area example -- examples/surfit/tests/area.tcl, written in Python.
+"""The area example, written in Python.
 
     python3 examples/python/area.py
 

@@ -1,4 +1,4 @@
-"""The points_ineq example -- examples/surfit/tests/points_ineq.tcl.
+"""The points_ineq example, written in Python.
 
     python3 examples/python/points_ineq.py
 

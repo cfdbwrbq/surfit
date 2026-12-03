@@ -1,4 +1,4 @@
-"""The flow_points example -- examples/freeflow/press1/flow_points.tcl.
+"""The flow_points example, written in Python.
 
     python3 examples/python/flow_points.py
 

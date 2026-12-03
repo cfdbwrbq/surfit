@@ -1,4 +1,4 @@
-"""The curve_surf_ineq example -- examples/surfit/tests/curve_surf_ineq.tcl.
+"""The curve_surf_ineq example, written in Python.
 
     python3 examples/python/curve_surf_ineq.py
 

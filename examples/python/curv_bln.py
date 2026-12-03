@@ -1,4 +1,4 @@
-"""The curve BLN round trip -- examples/surfit_io/bln/curv_bln.tcl.
+"""The curve BLN round trip, written in Python.
 
     python3 examples/python/curv_bln.py
 

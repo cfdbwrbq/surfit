@@ -1,8 +1,8 @@
 """Opt-in strict rules turn an empty match into an error.
 
-The default stays compatible with Tcl: a missing area name returns ``[]`` and
-the rule is not added.  ``Session(..., strict=True)`` refuses that silent no-op
-and names the rule.
+The default keeps the original front end's behaviour: a missing area name
+returns ``[]`` and the rule is not added.  ``Session(..., strict=True)`` refuses
+that silent no-op and names the rule.
 
   python3 test_strict.py
 """

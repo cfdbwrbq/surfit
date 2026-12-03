@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Run the generated Python traces and compare output hashes to 3.7.2.
 
-This runner needs no tclsh and no SWIG.  The manifest stores only output hashes;
-the large Tcl reference directories stay outside the repository.
+The runner and the traces are pure Python.  The manifest stores only output
+hashes; the large reference directories stay outside the repository.
 """
 
 import hashlib

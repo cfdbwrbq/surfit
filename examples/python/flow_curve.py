@@ -1,4 +1,4 @@
-"""The flow_curve example -- examples/freeflow/press1/flow_curve.tcl.
+"""The flow_curve example, written in Python.
 
     python3 examples/python/flow_curve.py
 

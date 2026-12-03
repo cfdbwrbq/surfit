@@ -67,8 +67,7 @@ English one-page version: [CAPABILITIES.en.md](CAPABILITIES.en.md).
 ### Фронтенд
 
 - Python-пакет поверх C++-ядра;
-- исходный Tcl-фронтенд устарел: 3.7.x — последняя линия с Tcl, 3.8 его
-  удаляет;
+- опциональный Tcl-фронтенд удалён в 3.8; 3.7.x — последняя линия с ним;
 - имена команд и численное поведение Python сохраняются.
 
 ## Python-обвязка
@@ -86,13 +85,12 @@ English one-page version: [CAPABILITIES.en.md](CAPABILITIES.en.md).
 - `serial=True` для одного worker’а в задаче;
 - `progress()` и `viewer()`.
 
-### Все команды Tcl
+### Все команды
 
 - доступны как функции модуля и методы `Session`;
 - чтение/запись всех поддерживаемых форматов;
 - `pnts_*`, `curv_*`, `cntr_*`, `area_*`, `surf_*`, `mask_*`, `hist_*`, `dem_*`;
-- примеры Tcl переводятся в Python один-к-одному;
-- runner сравнивает результаты с Tcl побайтово.
+- имена команд унаследованы от исходного Tcl-интерфейса.
 
 ### Качество и валидация
 
@@ -232,7 +230,7 @@ English one-page version: [CAPABILITIES.en.md](CAPABILITIES.en.md).
 - GeoParquet — опционально (pyarrow + shapely);
 - FlatGeobuf не включён: у Python-пакета нет writer, read-only API не делаем;
 - GCV не реализован; есть holdout L-curve prototype, spatial CV — baseline;
-- Tcl-фронтенд устарел: 3.7.x — последняя линия с Tcl, 3.8 его удаляет;
+- Tcl-фронтенд удалён в 3.8; 3.7.x — последняя линия с ним;
 - `voronoi_weights` — 2D; 3D Voronoi declustering не входит в ядро;
 - variable grid, spatially varying anisotropy, drainage, C++ contouring,
   stochastic simulation, lazy Dask, incremental/coupled solves — отложены;

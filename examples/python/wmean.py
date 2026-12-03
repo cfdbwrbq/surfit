@@ -1,4 +1,4 @@
-"""The wmean example -- examples/surfit/tests/wmean.tcl.
+"""The wmean example, written in Python.
 
     python3 examples/python/wmean.py
 

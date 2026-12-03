@@ -17,14 +17,17 @@ an **AI coding agent under human direction and review**. The human maintainer
 decided the scope, reviewed the changes, ran the tests and is responsible for
 the result.
 
-The port was checked against the original wherever possible:
+The port is checked against recorded references wherever possible:
 
-- 49 Tcl examples are executed through the Python front end and the resulting
-  data files are compared **byte for byte**;
-- 504 command steps are run from both front ends;
-- `ci/check.sh` runs the full suite, the documentation build and the wheel
+- the Python golden traces replay the 3.7.2 outputs and compare hashes, without
+  Tcl or SWIG;
+- 54 Python examples are run as standalone programs;
+- `ci/check.sh` runs the Python suite, the documentation build and the wheel
   checks;
 - the manylinux wheels are installed and exercised on CPython 3.9–3.13.
+
+The Tcl front end and its examples were removed in 3.8; the 3.7.x line remains
+available for anyone who still needs that interface.
 
 These checks reduce the risk of mistakes; they do not eliminate it. AI-assisted
 code can still contain errors, and the software is provided under GPL-2

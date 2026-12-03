@@ -1,4 +1,4 @@
-"""The mask_wmean example -- examples/surfit/tests/mask_wmean.tcl.
+"""The mask_wmean example, written in Python.
 
     python3 examples/python/mask_wmean.py
 

@@ -1,4 +1,4 @@
-"""The mask example -- examples/surfit/tests/mask.tcl.
+"""The mask example, written in Python.
 
     python3 examples/python/mask.py
 

@@ -1,4 +1,4 @@
-"""The mask_completer example -- examples/surfit/tests/mask_completer.tcl.
+"""The mask_completer example, written in Python.
 
     python3 examples/python/mask_completer.py
 

@@ -1,4 +1,4 @@
-"""The surface_ineq example -- examples/surfit/tests/surface_ineq.tcl.
+"""The surface_ineq example, written in Python.
 
     python3 examples/python/surface_ineq.py
 

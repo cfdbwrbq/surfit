@@ -11,10 +11,6 @@ Build both languages with ``docs/build.sh``.
 import os
 from types import MappingProxyType
 
-from pygments.lexer import include
-from pygments.lexers.tcl import TclLexer
-from pygments.token import Keyword, Text, Whitespace
-
 _SURFIT = "surfit"
 _LANG_EN = "en"
 _LANG_RU = "ru"
@@ -48,13 +44,11 @@ HEADER_LINKS = MappingProxyType({
     _LANG_EN: [
         {_TEXT: "First steps", _LINK: "first_steps"},
         {_TEXT: "Python", _LINK: "python"},
-        {_TEXT: "Tcl", _LINK: "tcl"},
         {_TEXT: "Formats", _LINK: "formats"},
     ],
     _LANG_RU: [
         {_TEXT: "Первые шаги", _LINK: "first_steps"},
         {_TEXT: "Python", _LINK: "python"},
-        {_TEXT: "Tcl", _LINK: "tcl"},
         {_TEXT: "Форматы", _LINK: "formats"},
     ],
 })
@@ -88,29 +82,6 @@ html_title = _SURFIT
 html_short_title = _SURFIT
 html_show_sourcelink = False
 
-class SurfitTclLexer(TclLexer):
-    r"""Pygments' Tcl lexer, with one fix.
-
-    The generated example scripts end many lines with a space.  In Pygments'
-    lexer the trailing space is matched by ``\\s+`` in the ``params`` state,
-    which swallows the newline as well, so the state never pops and every
-    following ``#`` becomes an error token.  Matching the spaces separately
-    leaves the newline for the pop rule, and the scripts highlight cleanly.
-    """
-
-    name = "Tcl (surfit)"
-    aliases = ["tcl-src"]
-    tokens = dict(TclLexer.tokens)
-    tokens["params"] = [
-        (r"[ \t]+", Whitespace),
-        (r"\n", Text, "#pop"),
-        (r";", Keyword, "#pop"),
-        (r"(else|elseif|then)\b", Keyword),
-        include("basic"),
-        include("data"),
-    ]
-
-
 def _localize_header_links(app, config):
     """The conf file is shared by both trees; the -D language comes later."""
     language = config.language or "en"
@@ -121,5 +92,4 @@ def _localize_header_links(app, config):
 
 def setup(app):
     app.connect("config-inited", _localize_header_links)
-    app.add_lexer("tcl-src", SurfitTclLexer)
     return {"parallel_read_safe": True, "parallel_write_safe": True}

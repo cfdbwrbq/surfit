@@ -49,7 +49,5 @@ wheel.packages = []
 
 [tool.scikit-build.cmake.define]
 # The wheel carries the engine, the globe and freeflow modules, and their
-# bindings: no Tcl module, no CLI, and every shared library installed inside the
-# package.
+# bindings: no CLI, and every shared library installed inside the package.
 SURFIT_PYTHON_WHEEL = "ON"
-SURFIT_BUILD_TCL = "OFF"

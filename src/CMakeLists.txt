@@ -11,12 +11,10 @@ SET(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake/")
 # ----------------------------------
 # what to build
 # ----------------------------------
-# A Python wheel wants only the engine and its bindings: no Tcl module and no
-# CLI, with every shared library installed *inside* the package so the
-# extension finds it through $ORIGIN.  The globe and freeflow libraries are
-# part of both front ends.
+# The Python bindings are the only front end.  A wheel wants only the engine
+# and its bindings, with every shared library installed *inside* the package
+# so the extension finds it through $ORIGIN.
 
-option(SURFIT_BUILD_TCL "Build the deprecated Tcl front end (removed in 3.8)" OFF)
 option(SURFIT_BUILD_PYTHON "Build the Python bindings" ON)
 option(SURFIT_PYTHON_WHEEL "Install for a Python wheel, inside the package" OFF)
 
@@ -27,18 +25,6 @@ else()
 endif()
 set(SURFIT_LIBDIR "${SURFIT_LIBDIR}" CACHE STRING
 	"Install destination for the shared libraries")
-
-# The engine has no Tcl dependency: StringMatch() is local and the logging
-# speaks to stdio and to the log hook.  Tcl is needed only by the front end and
-# by the plugins that wrap themselves as Tcl commands.
-if (SURFIT_BUILD_TCL)
-	message(DEPRECATION "SURFIT_BUILD_TCL is deprecated; 3.7.x is the last Tcl-capable line and 3.8 removes it")
-	find_package(TCL REQUIRED)
-	find_package(SWIG REQUIRED)
-	INCLUDE(${SWIG_USE_FILE})
-	SET(CMAKE_SWIG_FLAGS "-c++")
-	message(${SWIG_EXECUTABLE})
-endif()
 
 find_package(ZLIB)
 find_package(JPEG)
@@ -80,21 +66,13 @@ add_subdirectory(sstuff)
 add_subdirectory(surfit)
 add_subdirectory(surfit_io)
 
-# The DEM and freeflow libraries.  Both front ends carry them: Tcl loads the
-# separate Tcl plugins that wrap them, Python links the libraries themselves.
+# The DEM and freeflow libraries, linked by the Python bindings.
 add_subdirectory(globe)
 add_subdirectory(freeflow)
 
 # Python bindings; skipped automatically when pybind11 is unavailable
 if (SURFIT_BUILD_PYTHON)
 	add_subdirectory(pysurfit)
-endif()
-
-if (SURFIT_BUILD_TCL)
-	add_subdirectory(tclsurfit)
-
-	# Executabels
-	add_subdirectory(surfit_cmd)
 endif()
 
 
@@ -106,4 +84,3 @@ configure_file(
 
 add_custom_target(uninstall
     COMMAND ${CMAKE_COMMAND} -P ${CMAKE_CURRENT_BINARY_DIR}/cmake_uninstall.cmake)
-

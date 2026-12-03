@@ -1,8 +1,8 @@
 """Smoke test for an installed wheel.
 
 Runs the area example from the installed package and checks the result against
-the values the Tcl front end produces, so a wheel that builds but cannot solve
-does not pass.
+the values recorded for the original task, so a wheel that builds but cannot
+solve does not pass.
 
   PYTHONPATH=<install target> python3 ci/wheel_smoke.py <install target>
 
@@ -19,7 +19,7 @@ DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                     "examples", "surfit", "tests", "data")
 AREAS = ("area1", "area2", "area3", "area4", "area5")
 
-#: The result of this task, as the Tcl front end has produced it all along.
+#: The recorded result of the original area task.
 EXPECTED_SHAPE = (121, 121)
 EXPECTED_DEFINED = 13120
 EXPECTED_MIN = 10.0

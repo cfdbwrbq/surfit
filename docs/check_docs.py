@@ -111,18 +111,6 @@ def _structure_problems(english, russian):
     return problems
 
 
-def _command_problems():
-    """The generated command reference must be current."""
-    generator = os.path.join(HERE, "make_command_reference.py")
-    check_result = subprocess.run(
-        [sys.executable, generator, "--check"],
-        capture_output=True,
-        text=True,
-    )
-    if check_result.returncode != 0:
-        return ["commands.rst is stale: run %s" % generator]
-    return []
-
 
 def _report(problems, page_count):
     """Prints the report and returns the process status."""
@@ -138,7 +126,6 @@ def main():
     english, russian = pages("en"), pages("ru")
     problems = _page_problems(english, russian)
     problems.extend(_structure_problems(english, russian))
-    problems.extend(_command_problems())
     return _report(problems, len(english))
 
 

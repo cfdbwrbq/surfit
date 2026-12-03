@@ -1,4 +1,4 @@
-"""The fault_approx example -- examples/surfit/tests/fault_approx.tcl.
+"""The fault_approx example, written in Python.
 
     python3 examples/python/fault_approx.py
 

@@ -5,7 +5,7 @@ The native format is the surfit data file. ``file_save`` and ``file_load``
 write and read the whole task -- data, rules and the result; ``surf_save`` and
 ``surf_load`` store one surface, and every data type has its own ``<type>_save``
 and ``<type>_load``. Everything else comes from the ``surfit_io`` plugin, which
-the Tcl front end loads separately and the Python package includes.
+is linked into the Python package.
 
 Grids and surfaces
 ------------------
@@ -58,24 +58,19 @@ The command names follow the data type: ``pnts_``, ``curv_``, ``cntr_`` and
 column numbers and the delimiter, which default to the first columns and
 whitespace:
 
-.. code-block:: tcl
-
-   pnts_read "model.txt" "model" 3 4 8 2 "\t" 1
-
-That reads x, y and z from columns 3, 4 and 8, with column 2 carried along, a
-tab delimiter and one header line skipped. In Python the same call is:
-
 .. code-block:: python
 
    surfit.pnts_read("model.txt", "model", col1=3, col2=4, col3=8, col4=2,
                     delimiter="\t", skip_lines=1)
 
+That reads x, y and z from columns 3, 4 and 8, with column 2 carried along, a
+tab delimiter and one header line skipped.
+
 Digital elevation models
 ------------------------
 
-DEMs come from the ``globe`` library, which the Tcl front end loads separately
-and the Python package includes. They are georeferenced rasters, not surfaces:
-the loader keeps the tile's origin and step.
+DEMs come from the ``globe`` library, which the Python package includes. They are
+georeferenced rasters, not surfaces: the loader keeps the tile's origin and step.
 
 .. list-table::
    :header-rows: 1
@@ -148,12 +143,12 @@ Worked examples
 Six round trips under ``examples/python/`` show the plugin from the Python side.
 Each reads text data, writes a file, drops the data and reads the file back, so
 the second write is the evidence that the reader and the writer agree.
-``test_examples.py`` runs each of them and its Tcl original and compares every
-file they write, byte for byte.
+``test_examples.py`` runs each of them as a program and checks every file they
+write.
 
 The BLN writer appends to the file it is given instead of overwriting it, so an
 example is meant to run in a directory where its output does not exist yet; the
-test gives both sides a fresh directory.
+test gives each run a fresh directory.
 
 area_bln.py
 ~~~~~~~~~~~
@@ -161,34 +156,16 @@ area_bln.py
 The five polygons are read, ``area1`` is written to ``areas.bln``, the data is
 dropped, the file is read back and written again as ``areas2.bln``:
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/area_bln.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit_io/bln/area_bln.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/area_bln.py
+   :language: python
 
 cntr_bln.py
 ~~~~~~~~~~~
 
 Five contours, with their Z values, go into one BLN file and come back:
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/cntr_bln.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit_io/bln/cntr_bln.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/cntr_bln.py
+   :language: python
 
 curv_bln.py
 ~~~~~~~~~~~
@@ -196,17 +173,8 @@ curv_bln.py
 Four curves are written and three are loaded back by name pattern -- the file
 pattern and the name pattern are independent:
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/curv_bln.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit_io/bln/curv_bln.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/curv_bln.py
+   :language: python
 
 area_shp.py
 ~~~~~~~~~~~
@@ -215,34 +183,16 @@ A shapefile is three files. The saver takes a base name and writes ``.shp``,
 ``.shx`` and ``.dbf``; the loader takes a file pattern, so both calls name the
 ``.shp`` file:
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/area_shp.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit_io/shp/area_shp.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/area_shp.py
+   :language: python
 
 curv_shp.py
 ~~~~~~~~~~~
 
 The same for four curves, loading three back:
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/curv_shp.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit_io/shp/curv_shp.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/curv_shp.py
+   :language: python
 
 cntr_shp.py
 ~~~~~~~~~~~
@@ -251,24 +201,14 @@ Five contours are read and the three named ``cntr_*`` are written to one
 shapefile and loaded back with their Z values. The set mixes flat contours with
 a varying-Z one, which is the case the saver used to fail on:
 
-.. tabs::
+.. literalinclude:: ../../examples/python/cntr_shp.py
+   :language: python
 
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/cntr_shp.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit_io/shp/cntr_shp.tcl
-         :language: tcl-src
-
-One shipped script is not ported: ``const_cntr.tcl`` reads a shapefile that is
-not part of the repository. Two of the shapefile examples above were repaired as
-well: ``area_shp`` and ``curv_shp`` named the output ``.bln``, and because the
-loader treats the name as a file pattern they silently loaded nothing. Both now
-name the ``.shp`` file, and a generated ``curvs.bln`` that the distribution
-carried was removed so the BLN example starts clean.
+Two of the shapefile examples above were repaired as well: ``area_shp`` and
+``curv_shp`` named the output ``.bln``, and because the loader treats the name as
+a file pattern they silently loaded nothing. Both now name the ``.shp`` file, and
+a generated ``curvs.bln`` that the distribution carried was removed so the BLN
+example starts clean.
 
 ``cntr_shp.py`` also exercises a fix in the saver. It used to choose the shape
 type from the first contour, so a set that mixes flat contours with a varying-Z

@@ -9,13 +9,8 @@ Building the engine needs:
 * CMake 3.10 or newer
 * a C++ compiler
 
-That is all. The engine has no Tcl dependency: name matching between objects is
-implemented locally, and logging speaks to stdio and to a hook.
-
-The Tcl *front end* is optional and off by default. Building it additionally
-needs the Tcl development headers (``tcl-dev`` on Debian and Ubuntu) and SWIG;
-see `Build options`_.  **The Tcl front end is deprecated**: 3.7.x is the last
-Tcl-capable line, and surfit 3.8 removes it.
+That is all. The Tcl front end was removed in 3.8, so neither Tcl development
+files nor SWIG are needed; see :doc:`migration`.
 
 These are optional and enable extra features:
 
@@ -27,16 +22,16 @@ These are optional and enable extra features:
 Python
 ------
 
-The package drives the engine and needs numpy:
+The package drives the engine and needs numpy.  Building the extension also
+needs pybind11, which CMake looks for itself:
 
 .. code-block:: bash
 
    pip install .
 
-The same command works from a checkout. It builds only the engine and the
-bindings; see `Build options`_ if you also want the Tcl front end. The wheel
-carries every shared library inside the package, so nothing needs to be on
-``LD_LIBRARY_PATH``.
+The same command works from a checkout. It builds the engine and the bindings.
+The wheel carries every shared library inside the package, so nothing needs to
+be on ``LD_LIBRARY_PATH``.
 
 From source
 -----------
@@ -51,13 +46,12 @@ From source
 That produces the engine libraries, the format library
 ``libsurfit_io_core.so``, the DEM and freeflow libraries ``libglobe_core.so``
 and ``libfreeflow_core.so``, and — when pybind11 is available — the Python
-extension inside ``bin/surfit/``. With ``SURFIT_BUILD_TCL=ON`` you also get the
-Tcl module ``libtclsurfit.so``, the ``surfit`` command line interpreter, and the
-Tcl plugins ``libsurfit_io.so``, ``libglobe.so`` and ``libfreeflow.so``.
+extension inside ``bin/surfit/``.
 
-To install into a prefix, ``make install`` puts the libraries in ``lib`` and the
-interpreter in ``bin``. There is no RPATH, so ``lib`` has to be on the loader
-path; that is why the commands above use ``LD_LIBRARY_PATH``.
+To install into a prefix, ``make install`` puts the shared libraries in ``lib``
+(or inside the ``surfit`` package for a wheel). There is no RPATH, so ``lib``
+has to be on the loader path; that is why the commands above use
+``LD_LIBRARY_PATH``.
 
 Build options
 -------------
@@ -69,15 +63,10 @@ Build options
    * - Option
      - Default
      - Meaning
-   * - ``SURFIT_BUILD_TCL``
-     - ``OFF``
-     - Build the Tcl module, the command line interpreter and the Tcl plugins
-       for the formats, ``globe`` and ``freeflow``. Needs Tcl and SWIG. The
-       libraries themselves are built either way.
    * - ``SURFIT_BUILD_PYTHON``
      - ``ON``
      - Build the Python extension. Skipped with a message when pybind11 is
-       missing.
+       missing; the libraries are still built.
    * - ``SURFIT_PYTHON_WHEEL``
      - ``OFF``
      - Install every shared library inside the ``surfit`` package instead of
@@ -87,11 +76,13 @@ Build options
      - Where the shared libraries are installed. Becomes ``surfit`` for a
        wheel.
 
-For example, a build with only the Python bindings:
+For example, a libraries-only build:
 
 .. code-block:: bash
 
-   cmake -DSURFIT_BUILD_TCL=OFF ../src
+   cmake -DSURFIT_BUILD_PYTHON=OFF ../src
+
+The ``SURFIT_BUILD_TCL`` option no longer exists; see :doc:`migration`.
 
 Documentation
 -------------

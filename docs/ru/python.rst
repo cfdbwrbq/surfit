@@ -1,10 +1,10 @@
 Python
 ======
 
-Пакет Python управляет тем же движком, что и Tcl-фронтенд: одна ``Session``
-на задачу, те же имена команд и массивы numpy на входе и выходе. Эта
-страница — справочник по API; готовые задачи — в ``examples/python/`` и на
-страницах :doc:`terrain` и :doc:`flows`.
+Пакет Python — поддерживаемый интерфейс к движку: одна ``Session`` на задачу,
+имена методов в стиле команд и массивы numpy на входе и выходе. Эта страница —
+справочник по API; готовые задачи — в ``examples/python/`` и на страницах
+:doc:`terrain` и :doc:`flows`.
 
 .. code-block:: python
 
@@ -38,17 +38,17 @@ Python
    ``read_contours``, ``surf_load``, ``mask_load`` или массив через
    ``add_surface``.
 #. **Задать сетку** через ``grid`` для явных границ или ``grid_auto``, чтобы
-   подогнать её под загруженные данные (Tcl-команда ``grid``), и добавить
-   правила.
+   подогнать её под загруженные данные, и добавить правила.
 #. **Решить** через ``solve``, затем прочитать или сохранить результат.
 
 Типы данных, с которыми работает первая фаза, описаны в :doc:`data_types`;
 метод, на котором стоит третья, — в :doc:`how_it_works`.
 
-Каждая команда Tcl-фронтенда доступна и как метод сессии под тем же именем,
-так что ``task.points("wells")`` означает то же, что ``points("wells")``.
-Исключение одно — ``grid``: метод с таким именем строит явную сетку (Tcl-команда
-``grid_get``), а Tcl-команде ``grid`` соответствует ``grid_auto``.
+Команды движка доступны как методы сессии под именами, унаследованными от
+исходного интерфейса, так что ``task.points("wells")`` означает то же, что
+``points("wells")`` на уровне модуля. Исключение одно — ``grid``: метод с таким
+именем строит явную сетку (исторически ``grid_get``), а ``grid_auto`` подгоняет
+сетку под загруженные данные (исторически ``grid``).
 
 Термины
 -------
@@ -93,9 +93,8 @@ Python
 или, после чтения, ``task.pnts_set_weights("wells", sigma_inv)``. Точки,
 попавшие в одну ячейку сетки, усредняются с этими весами, а не
 арифметически; нулевой вес выбрасывает точку. Вектор неправильной длины
-отвергается. Это расширение Python-стороны; у Tcl-ридера весов точек нет.
-Веса — не карта статистических ошибок: solver по-прежнему возвращает одну
-поверхность без ковариации.
+отвергается. Это расширение Python-стороны. Веса — не карта статистических
+ошибок: solver по-прежнему возвращает одну поверхность без ковариации.
 
 
 Массивы и таблицы
@@ -551,7 +550,7 @@ diagonal-preconditioned CG. На benchmark 512×512 он медленнее ``cg
 Strict-режим
 ------------
 
-По умолчанию пустое совпадение совместимо с Tcl: ``area_leq`` возвращает
+По умолчанию пустое совпадение не считается ошибкой: ``area_leq`` возвращает
 ``[]``, правило не добавляется. Если нужна ошибка, включите::
 
     task = surfit.Session(..., strict=True)
@@ -911,8 +910,8 @@ Worker pool принадлежит задаче, поэтому обычно о�
 
 Каждая команда возвращает по флагу на каждый совпавший объект. ``[False]``
 означает, что шаблон имени ни с чем не совпал и правило **не добавлено** —
-Tcl-фронтенд это молча игнорирует, поэтому при странном результате на флаги
-стоит посмотреть.
+surfit это молча игнорирует, поэтому при странном результате на флаги стоит
+посмотреть.
 
 Источники
 ---------
@@ -969,7 +968,8 @@ Tcl-фронтенд это молча игнорирует, поэтому пр
 Форматы файлов
 --------------
 
-Загрузчики и сохранялки плагина форматов доступны под своими именами из Tcl:
+Загрузчики и сохранялки плагина форматов доступны под историческими именами
+команд:
 
 .. code-block:: python
 
@@ -983,9 +983,9 @@ Tcl-фронтенд это молча игнорирует, поэтому пр
 Цифровые модели рельефа и потоки
 --------------------------------
 
-Две библиотеки, которые Tcl-фронтенд загружает плагинами, ``globe`` (DEM) и
-``freeflow`` (потоки), слинкованы с расширением, поэтому их команды доступны
-сразу после ``import surfit`` и под теми же именами:
+Две опциональные библиотеки, ``globe`` (DEM) и ``freeflow`` (потоки), слинкованы
+с расширением, поэтому их команды доступны сразу после ``import surfit`` и под
+теми же именами:
 
 .. code-block:: python
 
@@ -1163,11 +1163,9 @@ node и рисует в настоящий DOM через jsdom.
 собственный вывод примера: ``docs/make_images.py`` импортирует пример и рисует
 сетку, которую тот получает, поэтому иллюстрация не может разойтись с кодом.
 
-Тридцать три — порты скриптов из ``examples/surfit/tests``; каждый пишет
-``.dat``, побайтово совпадающий с тем, что пишет его Tcl-скрипт, а
-``src/pysurfit/tests/test_examples.py`` запускает обе стороны и сравнивает их.
-У ``aniso.tcl`` и ``area_hist.tcl`` порта нет; у ``trend_from_numpy``,
-``progress`` и ``viewer`` нет Tcl-оригинала.
+Каждый пример самодостаточен и запускается как есть. Регрессионный набор
+``src/pysurfit/tests/test_examples.py`` запускает их как программы, поэтому
+пример, который работает только через ``build()``, проверку не пройдёт.
 
 Площади
 ~~~~~~~
@@ -1179,17 +1177,8 @@ area.py
 внутри ``area5`` остаётся неопределённой; ``area2`` и ``area4`` приближаются с
 весом, а ``completer`` сглаживает пространство между ними.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/area.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/area.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/area.py
+   :language: python
 
 .. figure:: ../_static/map-area.svg
    :alt: Карта примера с площадями, заливка по изолиниям
@@ -1207,17 +1196,8 @@ completer с анизотропией (угол 30 градусов, ``w=2``) в
 обычный ``completer`` действует в остальной области. Одиннадцать точек
 удерживают поверхность на данных.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/area_completer.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/area_completer.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/area_completer.py
+   :language: python
 
 .. figure:: ../_static/map-area-3d.svg
    :alt: 3-D surface of the area example with its five areas
@@ -1247,17 +1227,8 @@ area_ineq.py
 Неравенство изгибает остальную часть ``area6``, а сам скрипт сообщает, что
 максимум внутри неё — 30.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/area_ineq.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/area_ineq.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/area_ineq.py
+   :language: python
 
 .. figure:: ../_static/map-area-ineq.svg
    :alt: Карта примера area_ineq, заливка по изолиниям
@@ -1275,17 +1246,8 @@ area_mean.py
 внутри ``area6`` и 30 по всей карте. Оба условия оставляют значение в каждом
 отдельном узле свободным, поэтому карта глаже, чем вариант с точными значениями.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/area_mean.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/area_mean.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/area_mean.py
+   :language: python
 
 .. figure:: ../_static/map-area-mean.svg
    :alt: Карта примера area_mean, заливка по изолиниям
@@ -1302,17 +1264,8 @@ area_wmean.py
 равна 30, а весом служит ``test_func``, поэтому среднее смещается туда, где эта
 поверхность велика.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/area_wmean.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/area_wmean.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/area_wmean.py
+   :language: python
 
 .. figure:: ../_static/map-area-wmean.svg
    :alt: Карта примера area_wmean, заливка по изолиниям
@@ -1329,17 +1282,8 @@ area_surf.py
 внутри ``area6`` и приближённо — внутри площадей 1–4, со своим весом для каждого
 полигона.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/area_surf.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/area_surf.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/area_surf.py
+   :language: python
 
 .. figure:: ../_static/map-area-surf.svg
    :alt: Карта примера area_surf, заливка по изолиниям
@@ -1355,17 +1299,8 @@ area_surf_ineq.py
 и 5, ниже — в площадях 2, 4 и 6. Результат лежит внутри этого «бутерброда» и
 гладок между площадями.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/area_surf_ineq.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/area_surf_ineq.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/area_surf_ineq.py
+   :language: python
 
 .. figure:: ../_static/map-area-surf-ineq.svg
    :alt: Карта примера area_surf_ineq, заливка по изолиниям
@@ -1384,17 +1319,8 @@ contour.py
 Три изолинии: малая и центральная учитываются точно, большая — с весом 0.5.
 Изолиния несёт своё значение вдоль линии, и этим отличается от кривой.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/contour.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/contour.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/contour.py
+   :language: python
 
 .. figure:: ../_static/map-contour.svg
    :alt: Карта примера с изолиниями, заливка по изолиниям
@@ -1411,17 +1337,8 @@ contour_ineq.py
 сдвинутый на 0.2, — верхнюю, поэтому поверхности достаточно оставаться между
 ними, а не касаться каждой.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/contour_ineq.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/contour_ineq.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/contour_ineq.py
+   :language: python
 
 .. figure:: ../_static/map-contour-ineq.svg
    :alt: Карта примера contour_ineq, заливка по изолиниям
@@ -1441,17 +1358,8 @@ curve.py
 добавлена с весом 0.5. Кривая двумерна, поэтому значение берётся из правила, а
 не из линии, — этим она и отличается от изолинии.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/curve.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/curve.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/curve.py
+   :language: python
 
 .. figure:: ../_static/map-curve.svg
    :alt: Карта примера с кривыми, заливка по изолиниям
@@ -1468,17 +1376,8 @@ curve_ineq.py
 становятся нижними и верхними границами, поэтому результат обязан соблюдать
 только их порядок.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/curve_ineq.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/curve_ineq.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/curve_ineq.py
+   :language: python
 
 .. figure:: ../_static/map-curve-ineq.svg
    :alt: Карта примера curve_ineq, заливка по изолиниям
@@ -1495,17 +1394,8 @@ curve_surf.py
 вдоль ``spiral`` и делает это с весом 0.5 вдоль ``spiral2``. Сетка строится по
 данным, поэтому покрывает обе спирали.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/curve_surf.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/curve_surf.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/curve_surf.py
+   :language: python
 
 .. figure:: ../_static/map-curve-surf.svg
    :alt: Карта примера curve_surf, заливка по изолиниям
@@ -1522,17 +1412,8 @@ curve_surf_ineq.py
 ``spiral2`` и ниже неё вдоль ``spiral``. Две спирали чередуются, поэтому
 результат продет между ними.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/curve_surf_ineq.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/curve_surf_ineq.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/curve_surf_ineq.py
+   :language: python
 
 .. figure:: ../_static/map-curve-surf-ineq.svg
    :alt: Карта примера curve_surf_ineq, заливка по изолиниям
@@ -1551,17 +1432,8 @@ faults.py
 Одиннадцать точек и четыре линии разрывов. Поверхность обязана скачком
 переходить через каждую линию, а не сглаживать её.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/faults.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/fault.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/faults.py
+   :language: python
 
 .. figure:: ../_static/map-faults.svg
    :alt: Карта примера с разрывами, заливка по изолиниям
@@ -1577,17 +1449,8 @@ fault_aniso.py
 каждого блока поверхность сглаживается вдоль 45 градусов, а не одинаково во всех
 направлениях (угол анизотропии 45 градусов, аргумент веса 2).
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/fault_aniso.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/fault_aniso.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/fault_aniso.py
+   :language: python
 
 .. figure:: ../_static/map-fault-aniso.svg
    :alt: Карта примера fault_aniso, заливка по изолиниям
@@ -1603,17 +1466,8 @@ fault_approx.py
 Пример с разрывами без точного условия в точках: они добавлены с весом, поэтому
 поверхность может немного промахиваться мимо каждого замера.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/fault_approx.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/fault_approx.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/fault_approx.py
+   :language: python
 
 .. figure:: ../_static/map-fault-approx.svg
    :alt: Карта примера fault_approx, заливка по изолиниям
@@ -1633,17 +1487,8 @@ ineq.py
 120 и completer между ними. Поверхность проходит через точки и всюду остаётся
 внутри полосы.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/ineq.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/ineq.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/ineq.py
+   :language: python
 
 .. figure:: ../_static/map-ineq.svg
    :alt: Карта примера ineq, заливка по изолиниям
@@ -1658,17 +1503,8 @@ points_ineq.py
 Два набора измеренных точек как границы: поверхность должна оставаться выше
 каждой точки одного набора и ниже каждой точки другого.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/points_ineq.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/points_ineq.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/points_ineq.py
+   :language: python
 
 .. figure:: ../_static/map-points-ineq.svg
    :alt: Карта примера points_ineq, заливка по изолиниям
@@ -1687,17 +1523,8 @@ mask.py
 Растровая маска вырезает в поверхности дыру: там, где маска истинна, поверхность
 остаётся неопределённой, а везде ещё следует ``test_func``.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/mask.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/mask.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/mask.py
+   :language: python
 
 .. figure:: ../_static/map-mask.svg
    :alt: Карта примера с маской, заливка по изолиниям
@@ -1713,17 +1540,8 @@ mask_add.py
 Правило значения, ограниченное маской: там, где маска истинна, поверхность
 тянется к 3 с весом 0.2, а в остальном, как и раньше, следует ``test_func``.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/mask_add.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/mask_add.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/mask_add.py
+   :language: python
 
 .. figure:: ../_static/map-mask-add.svg
    :alt: Карта примера mask_add, заливка по изолиниям
@@ -1740,17 +1558,8 @@ Completer, действующий только внутри маски, с ан�
 истинна, поверхность сглаживается вдоль 30 градусов, а не одинаково во всех
 направлениях (угол анизотропии 30 градусов, аргумент веса 2).
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/mask_completer.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/mask_completer.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/mask_completer.py
+   :language: python
 
 .. figure:: ../_static/map-mask-completer.svg
    :alt: Карта примера mask_completer, заливка по изолиниям
@@ -1766,17 +1575,8 @@ mask_ineq.py
 Неравенство под маской: там, где маска истинна, поверхность должна быть не ниже
 -10, а в остальном она следует ``test_func``.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/mask_ineq.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/mask_ineq.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/mask_ineq.py
+   :language: python
 
 .. figure:: ../_static/map-mask-ineq.svg
    :alt: Карта примера mask_ineq, заливка по изолиниям
@@ -1792,17 +1592,8 @@ mask_mean.py
 Среднее под маской: там, где маска истинна, поверхность в среднем равна -2, а
 точки в остальной области учитываются точно.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/mask_mean.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/mask_mean.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/mask_mean.py
+   :language: python
 
 .. figure:: ../_static/map-mask-mean.svg
    :alt: Карта примера mask_mean, заливка по изолиниям
@@ -1818,17 +1609,8 @@ mask_surf.py
 Правило поверхности под маской: там, где маска истинна, результат равен
 ``test_func``, а в остальном работает completer.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/mask_surf.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/mask_surf.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/mask_surf.py
+   :language: python
 
 .. figure:: ../_static/map-mask-surf.svg
    :alt: Карта примера mask_surf, заливка по изолиниям
@@ -1844,17 +1626,8 @@ mask_surf_add.py
 Взвешенное правило поверхности под маской: сначала идёт completer, а
 ``test_func`` добавляется к нему с весом 1 там, где маска истинна.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/mask_surf_add.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/mask_surf_add.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/mask_surf_add.py
+   :language: python
 
 .. figure:: ../_static/map-mask-surf-add.svg
    :alt: Карта примера mask_surf_add, заливка по изолиниям
@@ -1870,17 +1643,8 @@ mask_surf_ineq.py
 Неравенство относительно поверхности под маской: там, где маска истинна,
 результат остаётся не выше ``test_func``, а точки задают его в остальной области.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/mask_surf_ineq.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/mask_surf_ineq.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/mask_surf_ineq.py
+   :language: python
 
 .. figure:: ../_static/map-mask-surf-ineq.svg
    :alt: Карта примера mask_surf_ineq, заливка по изолиниям
@@ -1896,17 +1660,8 @@ mask_wmean.py
 Взвешенное среднее под маской: поверхность в среднем равна 2 там, где истинна
 ``mask_not``, с весом ``test_func``, а точки учитываются точно.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/mask_wmean.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/mask_wmean.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/mask_wmean.py
+   :language: python
 
 .. figure:: ../_static/map-mask-wmean.svg
    :alt: Карта примера mask_wmean, заливка по изолиниям
@@ -1925,17 +1680,8 @@ mean.py
 Среднее как условие гриддинга: поверхность проходит через семь точек, а её
 среднее по всей карте равно 30.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/mean.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/mean.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/mean.py
+   :language: python
 
 .. figure:: ../_static/map-mean.svg
    :alt: Карта примера mean, заливка по изолиниям
@@ -1952,17 +1698,8 @@ wmean.py
 30 с весом ``test_func``, поэтому среднее смещается туда, где эта поверхность
 велика.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/wmean.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/wmean.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/wmean.py
+   :language: python
 
 .. figure:: ../_static/map-wmean.svg
    :alt: Карта примера wmean, заливка по изолиниям
@@ -1981,17 +1718,8 @@ surface.py
 Поверхность как данные: результат следует за ``test_func`` в смысле наименьших
 квадратов и стремится к плоскости там, где поверхность ничего не подсказывает.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/surface.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/surface.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/surface.py
+   :language: python
 
 .. figure:: ../_static/map-surface.svg
    :alt: Карта примера с поверхностью, заливка по изолиниям
@@ -2007,17 +1735,8 @@ surface_add.py
 Поверхность, добавленная с малым весом: один completer дал бы плоскость, а
 ``test_func`` слегка изгибает её к своей форме.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/surface_add.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/surface_add.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/surface_add.py
+   :language: python
 
 .. figure:: ../_static/map-surface-add.svg
    :alt: Карта примера surface_add, заливка по изолиниям
@@ -2035,17 +1754,8 @@ surface_ineq.py
 точно. Вторая копия, сдвинутая на 90, загружается скриптом, но ни одно правило
 её не использует.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/surface_ineq.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/surface_ineq.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/surface_ineq.py
+   :language: python
 
 .. figure:: ../_static/map-surface-ineq.svg
    :alt: Карта примера surface_ineq, заливка по изолиниям
@@ -2065,17 +1775,8 @@ trend.py
 обязан на крупном масштабе походить на ``test_func``. Разрывы не дают тренду
 остаться непрерывным.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/trend.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/surfit/tests/trend.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/trend.py
+   :language: python
 
 .. figure:: ../_static/map-trend.svg
    :alt: Карта примера с трендом и разрывами, заливка по изолиниям

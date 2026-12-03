@@ -1,4 +1,4 @@
-"""The fault_aniso example -- examples/surfit/tests/fault_aniso.tcl.
+"""The fault_aniso example, written in Python.
 
     python3 examples/python/fault_aniso.py
 

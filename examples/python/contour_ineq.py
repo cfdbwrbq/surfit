@@ -1,4 +1,4 @@
-"""The contour_ineq example -- examples/surfit/tests/contour_ineq.tcl.
+"""The contour_ineq example, written in Python.
 
     python3 examples/python/contour_ineq.py
 

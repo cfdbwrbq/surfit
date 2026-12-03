@@ -1,4 +1,4 @@
-"""The area_surf example -- examples/surfit/tests/area_surf.tcl.
+"""The area_surf example, written in Python.
 
     python3 examples/python/area_surf.py
 

@@ -1,4 +1,4 @@
-"""The mean example -- examples/surfit/tests/mean.tcl.
+"""The mean example, written in Python.
 
     python3 examples/python/mean.py
 

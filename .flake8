@@ -6,8 +6,7 @@ select = WPS,E999
 extend-exclude =
     src/pysurfit/tests,
     examples/python,
-    docs/make_images.py,
-    docs/make_command_reference.py
+    docs/make_images.py
 # The package facade and the IO/viewer helpers carry deliberate patterns:
 # module-level re-exports, a public API with many methods/arguments, dynamic
 # command dispatch, and psql/tempfile error handling.  These are listed per

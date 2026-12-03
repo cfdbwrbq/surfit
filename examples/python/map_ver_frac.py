@@ -1,4 +1,4 @@
-"""The map_ver_frac example -- examples/freeflow/press2/map_ver_frac.tcl.
+"""The map_ver_frac example, written in Python.
 
     python3 examples/python/map_ver_frac.py
 

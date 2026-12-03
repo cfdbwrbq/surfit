@@ -36,8 +36,8 @@ Load the data
 ~~~~~~~~~~~~~
 
 The measurements are a columned text file: x, y and the value, one point per
-line. ``read_points`` (the Tcl ``pnts_read``) returns one flag per matched file,
-so ``assert all(...)`` catches a wrong path or a pattern that matched nothing:
+line. ``read_points`` returns one flag per matched file, so ``assert all(...)``
+catches a wrong path or a pattern that matched nothing:
 
 .. code-block:: python
 
@@ -64,8 +64,7 @@ same three numbers for y:
    task.grid(-10, 10, 0.25, -10, 10, 0.25)
 
 If the extent should follow the data instead, ``task.grid_auto()`` fits the grid
-to everything loaded. That is the Tcl ``grid`` command; the ``grid`` method is
-the explicit one.
+to everything loaded; the ``grid`` method is the explicit one.
 
 Add the rules
 ~~~~~~~~~~~~~
@@ -79,10 +78,10 @@ through the measurements, ``completer`` keeps it smooth where there are none:
    task.completer()
 
 Every rule returns one flag per data object. A result of ``[False]`` means the
-name pattern matched nothing and the rule was **not** added — the Tcl front end
-ignores that silently, so it is worth checking the flags. Rules can carry a
-weight (``_add``) or become bounds (``_leq``, ``_geq``); the families are listed
-in :doc:`python`.
+name pattern matched nothing and the rule was **not** added — surfit ignores that
+silently, so it is worth checking the flags. Rules can carry a weight (``_add``)
+or become bounds (``_leq``, ``_geq``); the families are listed in
+:doc:`python`.
 
 Solve
 ~~~~~

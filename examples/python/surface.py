@@ -1,4 +1,4 @@
-"""The surface example -- examples/surfit/tests/surface.tcl, written in Python.
+"""The surface example, written in Python.
 
     python3 examples/python/surface.py
 

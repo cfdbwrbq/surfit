@@ -32,7 +32,7 @@ import surfit  # noqa: E402
 
 #: LOG_MESSAGE, the level putlog() writes at (src/sstuff/src/fileio.h).
 LOG_MESSAGE = 1
-#: LOG_WARNING, the level Python starts at (the Tcl front end's default).
+#: LOG_WARNING, the level Python starts at (the original front end's default).
 LOG_WARNING = 3
 
 

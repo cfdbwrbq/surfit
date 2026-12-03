@@ -1,4 +1,4 @@
-"""The area_mean example -- examples/surfit/tests/area_mean.tcl.
+"""The area_mean example, written in Python.
 
     python3 examples/python/area_mean.py
 

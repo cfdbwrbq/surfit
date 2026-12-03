@@ -1,8 +1,8 @@
 """Injection-recovery on fields whose truth is known.
 
-Parity tests prove that Python and Tcl give the same answer.  They do not prove
-that the answer is close to the field that generated the samples.  This test
-does the second part:
+The golden traces prove that the Python bindings reproduce the reference
+answer.  They do not prove that the answer is close to the field that generated
+the samples.  This test does the second part:
 
   * build a known field on a grid;
   * sample it at scattered points;

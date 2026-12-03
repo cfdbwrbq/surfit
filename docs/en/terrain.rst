@@ -10,10 +10,9 @@ at any point and projected onto the task grid. Two rules consume it:
 * ``dem_add`` adds the DEM with a weight on top of the previous rules, so the
   result is a compromise between the trend and the measured relief.
 
-The examples are ports of ``examples/globe/dem.tcl`` and ``dem_add.tcl``. Each
-writes the same ``.dat`` as its Tcl original (``test_examples.py`` checks that
-byte for byte), and the maps below are drawn by ``make_images.py`` from the
-examples themselves.
+The examples are the Python versions of the ``examples/globe`` DEM tutorial.
+``test_examples.py`` runs each of them as a program, and the maps below are drawn
+by ``make_images.py`` from the examples themselves.
 
 The tile
 --------
@@ -69,17 +68,8 @@ The DEM is a hard condition: every node of the grid is set from the tile, so
 the solver has nothing to minimise and says so. This is the shortest way to
 bring measured relief into a task.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/dem.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/globe/dem.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/dem.py
+   :language: python
 
 .. figure:: ../_static/map-dem.svg
    :alt: Filled contour map of Sao Tome from the SRTM tile
@@ -97,17 +87,8 @@ surface is a trend that is pulled towards the measured relief. With weight 1 the
 two conditions are comparable and the result is close to, but not equal to, the
 tile — the peak loses about 40 m and the sea is no longer exactly flat.
 
-.. tabs::
-
-   .. tab:: Python
-
-      .. literalinclude:: ../../examples/python/dem_add.py
-         :language: python
-
-   .. tab:: Tcl
-
-      .. literalinclude:: ../../examples/globe/dem_add.tcl
-         :language: tcl-src
+.. literalinclude:: ../../examples/python/dem_add.py
+   :language: python
 
 .. figure:: ../_static/map-dem-add.svg
    :alt: Filled contour map of the weighted DEM example
@@ -129,14 +110,11 @@ format of Golden Software Surfer (``.grd``, the ``DSAA`` header), and
 :doc:`data_types` describes what each of them keeps, and :doc:`commands` has the
 full list.
 
-Not ported: the canyon pipeline
--------------------------------
+Missing data: the canyon pipeline
+---------------------------------
 
-``examples/globe/canyon`` holds three scripts that build a model of the Grand
-Canyon from a USA DTM (``usa.hdr`` with ``usa.bin``) and nine SRTM tiles: they
-convert the DTM to points, cut them with ``canyon_rect.txt`` and grid what is
-left. Neither the DTM nor the tiles are in the repository and the readme's
-download link is dead, so the three scripts are listed as deliberately not
-ported in ``test_examples.py``. Everything they use is exercised by the two
-examples above and by the DEM cases of ``test_all_commands.py``; only the data is
-missing.
+The Grand Canyon tutorial builds a model from a USA DTM (``usa.hdr`` with
+``usa.bin``) and nine SRTM tiles: it converts the DTM to points, cuts them with
+``canyon_rect.txt`` and grids what is left. Neither the DTM nor the tiles are in
+the repository, so the tutorial is not included. Everything it uses is exercised
+by the two examples above; only the data is missing.

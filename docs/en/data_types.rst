@@ -148,10 +148,9 @@ Grid
 ----
 
 The set of cells every rule is defined on. A task has one. ``grid`` creates an
-explicit grid, ``grid_auto`` fits it to the loaded data (the Tcl ``grid``
-command), ``grid_get2`` rounds the node counts up to powers of two, and
-``grid_get_for_pnts`` fits a points dataset. The grid can be saved and loaded on
-its own, or stored with the task.
+explicit grid, ``grid_auto`` fits it to the loaded data, ``grid_get2`` rounds the
+node counts up to powers of two, and ``grid_get_for_pnts`` fits a points dataset.
+The grid can be saved and loaded on its own, or stored with the task.
 
 .. code-block:: python
 

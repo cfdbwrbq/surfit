@@ -1,4 +1,4 @@
-"""The area_surf_ineq example -- examples/surfit/tests/area_surf_ineq.tcl.
+"""The area_surf_ineq example, written in Python.
 
     python3 examples/python/area_surf_ineq.py
 

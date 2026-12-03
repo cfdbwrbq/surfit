@@ -1,4 +1,4 @@
-"""The flow_area example -- examples/freeflow/press1/flow_area.tcl.
+"""The flow_area example, written in Python.
 
     python3 examples/python/flow_area.py
 

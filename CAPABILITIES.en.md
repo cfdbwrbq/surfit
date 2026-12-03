@@ -56,9 +56,9 @@ numpy `(count_y, count_x)` array; `defined_mask`; `add_surface`;
 `strict=True` for empty rule matches; `serial=True` for one worker;
 `progress()` and `viewer()`.
 
-All Tcl commands are also module functions and `Session` methods.  The Tcl front
-end is deprecated: 3.7.x is its last line and 3.8 removes it.  A Python golden
-runner covers the 3.7.2 outputs without tclsh or SWIG.
+The command families inherited from the original interface are module functions
+and `Session` methods. A Python golden runner covers the 3.7.2 outputs without
+tclsh or SWIG; the Tcl front end was removed in 3.8.
 
 ### Quality and validation
 

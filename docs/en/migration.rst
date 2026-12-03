@@ -1,26 +1,36 @@
-Tcl migration
-=============
+Tcl removal
+===========
 
 Status
 ------
 
-The Tcl front end is **frozen**.  The 3.7.x line is the last Tcl-capable line;
-surfit 3.8 removes the Tcl module, the SWIG bindings, the Tcl examples and the
-``SURFIT_BUILD_TCL`` option.  The Python package and the wheels are not affected.
+surfit 3.8 removes the optional Tcl front end.  The 3.7.x line is the last
+Tcl-capable line.  This page records what disappears from a source build and how
+to move a task to Python.  The Python package, the ``surfit`` CLI and the wheels
+are not affected.
 
-What changes
-------------
+What disappears
+---------------
 
-- Source builds no longer accept ``-DSURFIT_BUILD_TCL=ON``.
-- ``libtclsurfit``, the Tcl plugins and the ``surfit`` Tcl interpreter disappear.
-- The ``.tcl`` examples and the Tcl half of the parity suite disappear.
-- Python commands, formats and numerical behaviour stay the same.
+- The ``SURFIT_BUILD_TCL`` CMake option.  A source build no longer needs Tcl
+  development files or SWIG.
+- ``src/tclsurfit`` (the SWIG interface that generated the Tcl commands) and
+  ``src/surfit_cmd`` (the Tcl ``surfit`` interpreter).
+- ``libtclsurfit``, the Tcl plugin modules for formats, ``globe`` and
+  ``freeflow``, and the checked-in ``*_wrap.cxx`` SWIG wrappers.
+- The ``.tcl`` examples and the Tcl-only regression tools:
+  ``run_tcl_suite.py`` and the parity, name-matching and command checks that
+  needed ``tclsh``.
+- The Tcl variables traced into the engine's globals; settings such as ``tol``
+  are now Python arguments or Session attributes.
 
-Porting a script
-----------------
+Moving a script
+---------------
 
-Tcl and Python use the same command names.  A Tcl task becomes a
-``surfit.Session``; the command arguments do not change.
+A Tcl task becomes a ``surfit.Session``.  Command names mostly carry over, but
+some method names differ and results are returned rather than printed as Tcl
+lists.  The mapping below is the starting point; :doc:`python` has the full
+signatures.
 
 .. list-table::
    :header-rows: 1
@@ -41,12 +51,27 @@ Tcl and Python use the same command names.  A Tcl task becomes a
    * - ``surf_save "area.dat" "map_area"``
      - ``task.save("area.dat")``
 
-The Python guide has the full API; the command reference lists the shared
-command names.
+The same task, end to end:
+
+.. code-block:: python
+
+   import surfit
+
+   task = surfit.Session(map_name="map_area", tol=5.01187e-006)
+   task.read_areas("data/area1.txt", "area1")
+   task.grid(-12, 12, 0.2, -12, 12, 0.2)
+   task.area(10, "area1")
+   task.completer(1, 1.6)
+   task.solve()
+   task.save("area.dat")
 
 What stays
 ----------
 
+- The Python package and the Python ``surfit`` CLI, including recipes and JSON
+  output.
 - All data formats and numerical rules.
-- The Python names inherited from Tcl (``pnts_*``, ``area_*``, ``curv_*``).
-- The 3.7.x line as the last Tcl-capable line.
+- The command names inherited from Tcl (``pnts_*``, ``area_*``, ``curv_*``,
+  ``dem_*`` and the rest).
+- The 3.7.x line, for tasks that still need the Tcl front end.
+- The recorded golden traces from 3.7.2, which run without ``tclsh`` or SWIG.

@@ -1,4 +1,4 @@
-"""The curve_surf example -- examples/surfit/tests/curve_surf.tcl.
+"""The curve_surf example, written in Python.
 
     python3 examples/python/curve_surf.py
 

@@ -1,4 +1,4 @@
-"""The pressure field example -- examples/freeflow/press1/points.tcl.
+"""The pressure field example, written in Python.
 
     python3 examples/python/press_points.py
 

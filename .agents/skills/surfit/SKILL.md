@@ -15,7 +15,7 @@ The Python package is a thin wrapper around the same C++ engine as the Tcl
 front end: one Tcl command maps to one Python call, and both produce the same
 result.
 
-## Interfaces in 3.7.5
+## Interfaces in 3.7.6
 
 - **Agent/headless:** the Python API and the `surfit` CLI.  A recipe can be
   inspected without solving, and the solve result can be written as JSON:

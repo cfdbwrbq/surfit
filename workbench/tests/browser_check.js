@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   const errors = [];
   page.on('console', (msg) => { if (msg.type() === 'error') errors.push('console: ' + msg.text()); });
   page.on('pageerror', (err) => errors.push('page: ' + err.message));
-  await page.goto('http://127.0.0.1:8010/', { waitUntil: 'networkidle' });
+  await page.goto(process.env.WORKBENCH_URL || 'http://127.0.0.1:8010/', { waitUntil: 'networkidle' });
   await page.screenshot({ path: '/tmp/studio-initial.png', fullPage: true });
   await page.setInputFiles('#files', [
     'examples/points.geojson',

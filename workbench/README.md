@@ -35,6 +35,19 @@ python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
 
 Open <http://127.0.0.1:8000>.  Example inputs are in `examples/`.
 
+## Network access
+
+The server binds to `127.0.0.1` by default. For a trusted local network:
+
+```bash
+HOST=0.0.0.0 PORT=8000 ./run.sh
+```
+
+There is **no authentication**. Anyone who can reach the port can upload data,
+run solves, and read, export or delete saved projects. Use a firewall and only
+expose it on a trusted network; for anything else, put an authenticating reverse
+proxy in front of it or add authentication first.
+
 ## Solve progress
 
 While a job runs, the status area receives the engine's real solver events:

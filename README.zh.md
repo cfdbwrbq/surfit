@@ -45,7 +45,9 @@ Python API 与 CLI 是面向智能体的接口；C++ 内核是 `实现细节` �
 
 [SURFIT STUDIO 指南](workbench/README.md)。
 
-SURFIT STUDIO 位于源码仓库的 `workbench/`，不是 wheel 的依赖。从 checkout 运行：
+SURFIT STUDIO 位于源码仓库的 `workbench/`，不是 wheel 的依赖。默认只监听
+localhost。在可信局域网中可使用 `HOST=0.0.0.0 PORT=8000 ./run.sh`；它没有
+身份验证，不要暴露到不可信网络。从 checkout 运行：
 
 ```bash
 git clone https://github.com/cfdbwrbq/surfit.git

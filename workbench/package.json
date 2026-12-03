@@ -2,7 +2,8 @@
   "name": "surfit-studio-browser-check",
   "private": true,
   "scripts": {
-    "check": "node tests/browser_check.js"
+    "check": "node tests/browser_check.js",
+    "check:progress": "node tests/browser_progress.js"
   },
   "devDependencies": {
     "playwright": "1.49.1"

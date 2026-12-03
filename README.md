@@ -63,6 +63,10 @@ cd surfit/workbench
 ./run.sh
 ```
 
+It binds to localhost by default. For a trusted LAN use
+`HOST=0.0.0.0 PORT=8000 ./run.sh`; there is no authentication, so do not expose
+it to an untrusted network.
+
 ![Workbench: source files, grid settings and the faulted 3D result](docs/_static/workbench.png)
 
 *The same eleven wells and four faults as the hero image, now inside the

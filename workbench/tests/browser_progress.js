@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   const errors = [];
   page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
   page.on('pageerror', (err) => errors.push(err.message));
-  await page.goto('http://127.0.0.1:8010/', { waitUntil: 'networkidle' });
+  await page.goto(process.env.WORKBENCH_URL || 'http://127.0.0.1:8010/', { waitUntil: 'networkidle' });
   await page.setInputFiles('#files', ['examples/points.geojson']);
   await page.waitForFunction(() => document.querySelector('#map-stats').textContent.includes('8 points'));
   await page.fill('#cell_size', '0.02');

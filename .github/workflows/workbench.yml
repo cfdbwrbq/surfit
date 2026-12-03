@@ -17,7 +17,7 @@ permissions:
 jobs:
   api:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -35,3 +35,28 @@ jobs:
       - name: API test
         working-directory: workbench
         run: python tests/test_app.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: install browser test deps
+        working-directory: workbench
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: browser smoke
+        working-directory: workbench
+        env:
+          WORKBENCH_URL: http://127.0.0.1:8010/
+        run: |
+          python -m uvicorn backend.app:app --host 127.0.0.1 --port 8010 >/tmp/workbench-browser.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for _ in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:8010/api/health >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8010/api/health >/dev/null
+          node tests/browser_check.js
+          node tests/browser_progress.js

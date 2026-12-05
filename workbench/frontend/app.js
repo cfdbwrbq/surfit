@@ -922,15 +922,16 @@ scene.background = new THREE.Color(0xe7f0f5);
 const camera = new THREE.PerspectiveCamera(42, 1, 0.01, 10000);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NoToneMapping;
 renderer.setSize(1, 1);
 sceneRoot.appendChild(renderer.domElement);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
-scene.add(new THREE.HemisphereLight(0xffffff, 0x55707e, 1.3));
-const sun = new THREE.DirectionalLight(0xffffff, 1.6);
-sun.position.set(1, 2, 1.4);
-scene.add(sun);
+// The surface color is quantitative: it must not be changed by scene lights
+// or tone mapping. A separate shaded mode can be added later without changing
+// the colorbar mapping.
 const group = new THREE.Group();
 scene.add(group);
 let exaggeration = 1;
@@ -982,19 +983,38 @@ function resizeView() {
 }
 window.addEventListener("resize", resizeView);
 
+const VIRIDIS_STOPS = [
+  [0.00, "#440154"], [0.14, "#482878"], [0.28, "#3e4989"],
+  [0.42, "#31688e"], [0.56, "#26828e"], [0.70, "#1f9e89"],
+  [0.84, "#35b779"], [0.93, "#6ece58"], [1.00, "#fde725"],
+];
+const VIRIDIS_LUT = [];
+for (let i = 0; i < 256; i += 1) {
+  const t = i / 255;
+  let left = VIRIDIS_STOPS[0], right = VIRIDIS_STOPS[VIRIDIS_STOPS.length - 1];
+  for (let j = 1; j < VIRIDIS_STOPS.length; j += 1) {
+    if (t <= VIRIDIS_STOPS[j][0]) {
+      left = VIRIDIS_STOPS[j - 1];
+      right = VIRIDIS_STOPS[j];
+      break;
+    }
+  }
+  const span = right[0] - left[0] || 1;
+  const u = Math.max(0, Math.min(1, (t - left[0]) / span));
+  VIRIDIS_LUT.push(new THREE.Color(left[1]).lerp(new THREE.Color(right[1]), u));
+}
+
 function colorFor(value, lo, hi) {
   const t = Math.max(0, Math.min(1, (value - lo) / (hi - lo || 1)));
-  if (t < 0.33) {
-    const u = t / 0.33;
-    return new THREE.Color(0.15 + 0.09 * u, 0.36 + 0.17 * u, 0.51 + 0.05 * u);
-  }
-  if (t < 0.66) {
-    const u = (t - 0.33) / 0.33;
-    return new THREE.Color(0.24 + 0.4 * u, 0.53 + 0.1 * u, 0.56 - 0.15 * u);
-  }
-  const u = (t - 0.66) / 0.34;
-  return new THREE.Color(0.64 + 0.16 * u, 0.66 - 0.25 * u, 0.41 - 0.3 * u);
+  return VIRIDIS_LUT[Math.round(t * (VIRIDIS_LUT.length - 1))];
 }
+
+function applyPaletteLegend() {
+  const gradient = VIRIDIS_STOPS.map(([stop, color]) => `${color} ${stop * 100}%`).join(", ");
+  $("z-ramp").style.background = `linear-gradient(90deg, ${gradient})`;
+  $("z-ramp").title = "viridis: low to high surface value";
+}
+applyPaletteLegend();
 
 function addSurface(mesh) {
   const positions = [];
@@ -1004,16 +1024,15 @@ function addSurface(mesh) {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   geometry.setIndex(indices);
-  geometry.computeVertexNormals();
   const colors = [];
   for (const [, , z] of mesh.vertices) {
     const color = colorFor(z, mesh.zmin, mesh.zmax);
     colors.push(color.r, color.g, color.b);
   }
   geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-  const surface = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
-    vertexColors: true, roughness: 0.72, metalness: 0.03,
-    side: THREE.DoubleSide, flatShading: false,
+  const surface = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
+    vertexColors: true,
+    side: THREE.FrontSide,
   }));
   surface.name = "surface";
   group.add(surface);
@@ -1266,13 +1285,15 @@ function setupSection(mesh) {
 
 function sectionProfile(mesh, x0, y0, x1, y1, count = 180) {
   const e = mesh.extent;
-  if (!e) return null;
+  if (!e || !mesh.shape) return null;
   const stepX = e.step_x || 1, stepY = e.step_y || 1;
   const minX = e.min_x, minY = e.min_y;
+  const rows = mesh.shape[0], cols = mesh.shape[1];
   const zmap = new Map();
   for (const v of mesh.vertices) {
     zmap.set(`${Math.round((v[0] - minX) / stepX)}:${Math.round((v[1] - minY) / stepY)}`, v[2]);
   }
+  const sample = (col, row) => zmap.get(`${col}:${row}`);
   const values = [];
   const distances = [];
   const length = Math.hypot(x1 - x0, y1 - y0);
@@ -1280,14 +1301,21 @@ function sectionProfile(mesh, x0, y0, x1, y1, count = 180) {
     const t = i / (count - 1);
     const x = x0 + (x1 - x0) * t;
     const y = y0 + (y1 - y0) * t;
-    let z = null;
-    const baseX = Math.round((x - minX) / stepX);
-    const baseY = Math.round((y - minY) / stepY);
-    for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) {
-      const value = zmap.get(`${baseX + dx}:${baseY + dy}`);
-      if (value !== undefined) { z = value; break; }
-    }
-    if (z !== null) { values.push(z); distances.push(length * t); }
+    const gx = (x - minX) / stepX;
+    const gy = (y - minY) / stepY;
+    const col = Math.floor(gx), row = Math.floor(gy);
+    if (col < 0 || row < 0 || col >= cols - 1 || row >= rows - 1) continue;
+    const u = gx - col, v = gy - row;
+    const a = sample(col, row), b = sample(col + 1, row);
+    const c = sample(col, row + 1), d = sample(col + 1, row + 1);
+    // A cell with any undefined corner is a real hole, not something to fill
+    // from a neighbouring node. Bilinear interpolation is only valid inside a
+    // fully defined cell.
+    if ([a, b, c, d].some((value) => value === undefined)) continue;
+    const z = (1 - u) * (1 - v) * a + u * (1 - v) * b
+      + (1 - u) * v * c + u * v * d;
+    values.push(z);
+    distances.push(length * t);
   }
   return values.length ? { values, distances, length } : null;
 }

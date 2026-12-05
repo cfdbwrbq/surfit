@@ -176,7 +176,7 @@ summary { cursor: pointer; }
 .rule span { display: inline-block; margin-right: 8px; }
 .rule .bad { color: var(--accent); }
 .legend { position: absolute; left: 16px; bottom: 18px; display: flex; align-items: center; gap: 7px; font-size: 10px; color: var(--muted); background: rgba(255,255,255,.84); padding: 6px 8px; border-radius: 6px; }
-.ramp { width: 120px; height: 9px; border-radius: 3px; background: linear-gradient(90deg, #265c82, #3d8990, #b08a4a, #a84a24); }
+.ramp { width: 120px; height: 9px; border-radius: 3px; background: linear-gradient(90deg, #440154, #482878, #3e4989, #31688e, #26828e, #1f9e89, #35b779, #6ece58, #fde725); }
 @media (max-width: 900px) {
   .topbar { padding: 0 14px; }
   .brand-name { display: none; }

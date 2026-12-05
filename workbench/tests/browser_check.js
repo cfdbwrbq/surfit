@@ -36,6 +36,14 @@ const { chromium } = require('playwright');
   await page.click('#solve');
   await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Done'), null, { timeout: 30000 });
   await page.waitForFunction(() => document.querySelector('#quality').textContent.includes('f_points'), null, { timeout: 5000 });
+  const legend = await page.evaluate(() => ({
+    min: document.querySelector('#zmin').textContent,
+    max: document.querySelector('#zmax').textContent,
+    ramp: document.querySelector('#z-ramp').style.background,
+  }));
+  if (legend.min === "–" || legend.max === "–" || !legend.ramp.includes("rgb(68, 1, 84)")) {
+    throw new Error("colorbar is not bound to the surface range: " + JSON.stringify(legend));
+  }
   await page.waitForTimeout(800);
   await page.screenshot({ path: '/tmp/studio-result.png', fullPage: true });
   await page.click('.section-panel summary');

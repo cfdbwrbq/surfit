@@ -35,6 +35,13 @@ python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
 
 Open <http://127.0.0.1:8000>.  Example inputs are in `examples/`.
 
+## Surface color
+
+The 3D surface uses a viridis palette with sRGB output, no tone mapping and an
+unlit quantitative material. The colorbar is generated from the same palette
+and labelled with the actual `zmin`/`zmax` of the result. Cross-sections use
+bilinear interpolation inside fully defined cells; undefined cells remain gaps.
+
 ## Network access
 
 The server binds to `127.0.0.1` by default. For a trusted local network:

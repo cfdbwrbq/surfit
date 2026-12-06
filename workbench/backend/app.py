@@ -871,6 +871,18 @@ def list_projects():
     return {"projects": projects}
 
 
+def _parse_project_json(raw: str, field: str):
+    if not raw:
+        return None
+    try:
+        value = json.loads(raw)
+    except json.JSONDecodeError as error:
+        raise HTTPException(400, "%s must be JSON" % field) from error
+    if not isinstance(value, dict):
+        raise HTTPException(400, "%s must be an object" % field)
+    return value
+
+
 @app.post("/api/projects")
 async def save_project(
     points: List[UploadFile] = File(default=[]),
@@ -904,6 +916,8 @@ async def save_project(
     max_x: Optional[float] = Form(None),
     min_y: Optional[float] = Form(None),
     max_y: Optional[float] = Form(None),
+    camera: str = Form(""),
+    layers: str = Form(""),
 ):
     point_files = await _read_group(points, "points")
     fault_files = await _read_group(faults, "faults")
@@ -939,7 +953,9 @@ async def save_project(
                 "exclude_zero": exclude_zero,
                 "area_rules": _parse_area_rules(area_rules),
                 "global_rules": _parse_global_rules(global_rules),
-                "rule_order": _parse_rule_order(rule_order)}
+                "rule_order": _parse_rule_order(rule_order),
+                "camera": _parse_project_json(camera, "camera"),
+                "layers": _parse_project_json(layers, "layers")}
     counts = {"points": len(point_files), "faults": len(fault_files),
               "contours": len(contour_files), "areas": len(area_files),
               "surfaces": len(surface_files)}

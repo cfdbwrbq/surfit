@@ -187,6 +187,11 @@
           <button id="exaggeration-auto" type="button" class="ghost small">Auto</button>
         </div>
         <div class="result-actions">
+          <button id="view-iso" type="button" class="ghost" title="isometric view">Iso</button>
+          <button id="view-top" type="button" class="ghost" title="top view">Top</button>
+          <button id="view-fit" type="button" class="ghost" title="fit view">Fit</button>
+          <button id="view-projection" type="button" class="ghost" title="toggle orthographic projection">Ortho</button>
+          <button id="snapshot" type="button" class="ghost" title="download a PNG of the scene">PNG</button>
           <button id="fullscreen" type="button" class="ghost" title="toggle fullscreen">Fullscreen</button>
           <button id="reset" type="button" class="ghost">Reset view</button>
         </div>
@@ -197,6 +202,14 @@
       <details class="quality-panel" open>
         <summary>Quality &amp; rules</summary>
         <div id="quality" class="quality"></div>
+      </details>
+      <details class="layers-panel">
+        <summary>Layers</summary>
+        <label class="inline-check"><input id="layer-surface" type="checkbox" checked> surface</label>
+        <label class="inline-check"><input id="layer-points" type="checkbox" checked> points</label>
+        <label class="inline-check"><input id="layer-contours" type="checkbox" checked> contours</label>
+        <label class="inline-check"><input id="layer-faults" type="checkbox" checked> faults</label>
+        <label class="inline-check"><input id="layer-wireframe" type="checkbox"> wireframe</label>
       </details>
       <details class="section-panel">
         <summary>Cross-section</summary>

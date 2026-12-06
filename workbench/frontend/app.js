@@ -919,7 +919,10 @@ async function deleteLine(row) {
 const sceneRoot = $("scene");
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xe7f0f5);
-const camera = new THREE.PerspectiveCamera(42, 1, 0.01, 10000);
+const perspectiveCamera = new THREE.PerspectiveCamera(42, 1, 0.01, 10000);
+const orthographicCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 10000);
+let camera = perspectiveCamera;
+let projection = "perspective";
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -971,12 +974,28 @@ function setExaggeration(value, moveSlider = true) {
   }
 }
 
+function setOrthoHeight(height) {
+  const width = sceneRoot.clientWidth || 1;
+  const heightPx = sceneRoot.clientHeight || 1;
+  const aspect = width / heightPx;
+  const half = Math.max(Number(height) || 1, 1e-4) / 2;
+  camera.left = -half * aspect;
+  camera.right = half * aspect;
+  camera.top = half;
+  camera.bottom = -half;
+  camera.updateProjectionMatrix();
+}
+
 function resizeView() {
   if (!$("result-pane").classList.contains("is-hidden")) {
     const width = sceneRoot.clientWidth || 1;
     const height = sceneRoot.clientHeight || 1;
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
+    if (camera.isOrthographicCamera) {
+      setOrthoHeight(camera.top - camera.bottom);
+    } else {
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+    }
     renderer.setSize(width, height);
   }
   drawMap(lastMesh);
@@ -1060,7 +1079,9 @@ function addContours(contours) {
     for (const [x, y, z] of contour.points) positions.push(x, z, -y);
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-    group.add(new THREE.Line(geometry, new THREE.LineBasicMaterial({ color: 0x205f48 })));
+    const line = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color: 0x205f48 }));
+    line.name = "contours";
+    group.add(line);
   }
 }
 
@@ -1086,8 +1107,54 @@ function attachFaultsToSurface(mesh) {
     }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-    group.add(new THREE.Line(geometry, new THREE.LineBasicMaterial({ color: 0xb52d1e })));
+    const line = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color: 0xb52d1e }));
+    line.name = "faults";
+    group.add(line);
   }
+}
+
+function layerVisible(name) {
+  const input = $("layer-" + name);
+  return !input || input.checked;
+}
+
+function applyLayers() {
+  for (const child of group.children) {
+    if (["surface", "points", "contours", "faults"].includes(child.name)) {
+      child.visible = layerVisible(child.name);
+    }
+  }
+  const surface = group.getObjectByName("surface");
+  if (surface?.material) surface.material.wireframe = $("layer-wireframe").checked;
+}
+
+function layerState() {
+  return {
+    surface: $("layer-surface").checked,
+    points: $("layer-points").checked,
+    contours: $("layer-contours").checked,
+    faults: $("layer-faults").checked,
+    wireframe: $("layer-wireframe").checked,
+  };
+}
+
+function applyLayerState(state) {
+  if (!state) return;
+  for (const name of ["surface", "points", "contours", "faults", "wireframe"]) {
+    const input = $("layer-" + name);
+    if (input) input.checked = Boolean(state[name]);
+  }
+  applyLayers();
+}
+
+function downloadSnapshot() {
+  if (!lastMesh) return;
+  controls.update();
+  renderer.render(scene, camera);
+  const link = document.createElement("a");
+  link.download = "surfit-scene.png";
+  link.href = renderer.domElement.toDataURL("image/png");
+  link.click();
 }
 
 function clearGroup() {
@@ -1102,16 +1169,119 @@ function fitView() {
   const box = new THREE.Box3().setFromObject(group);
   if (box.isEmpty()) return;
   const center = box.getCenter(new THREE.Vector3());
-  const size = box.getSize(new THREE.Vector3()).length();
+  const size = Math.max(box.getSize(new THREE.Vector3()).length(), 1e-4);
   controls.target.copy(center);
-  camera.position.copy(center).add(new THREE.Vector3(1.1, 0.7, 1.3).multiplyScalar(size * 0.9));
+  camera.position.copy(center).add(
+    new THREE.Vector3(1.1, 0.7, 1.3).normalize().multiplyScalar(size * 1.2));
   camera.near = Math.max(size * 1e-5, 1e-4);
   camera.far = Math.max(size * 20, 1000);
-  camera.updateProjectionMatrix();
+  if (camera.isOrthographicCamera) setOrthoHeight(size * 1.3);
+  else {
+    camera.aspect = (sceneRoot.clientWidth || 1) / (sceneRoot.clientHeight || 1);
+    camera.updateProjectionMatrix();
+  }
   controls.minDistance = Math.max(size * 0.01, 1e-3);
   controls.maxDistance = size * 10;
   camera.lookAt(center);
   controls.update();
+}
+
+function updateProjectionButton() {
+  $("view-projection").textContent = camera.isOrthographicCamera ? "Persp" : "Ortho";
+  $("view-projection").title = camera.isOrthographicCamera
+    ? "switch to perspective projection" : "switch to orthographic projection";
+}
+
+function setProjection(mode) {
+  if (mode === projection) return;
+  const position = camera.position.clone();
+  const target = controls.target.clone();
+  const up = camera.up.clone();
+  const distance = Math.max(position.distanceTo(target), 1e-4);
+  camera = mode === "orthographic" ? orthographicCamera : perspectiveCamera;
+  projection = mode;
+  controls.object = camera;
+  camera.position.copy(position);
+  camera.up.copy(up);
+  controls.target.copy(target);
+  if (camera.isOrthographicCamera) {
+    setOrthoHeight(2 * Math.tan(THREE.MathUtils.degToRad(42) / 2) * distance);
+    camera.zoom = 1;
+  } else {
+    camera.aspect = (sceneRoot.clientWidth || 1) / (sceneRoot.clientHeight || 1);
+    camera.updateProjectionMatrix();
+  }
+  camera.lookAt(target);
+  controls.update();
+  updateProjectionButton();
+  resizeView();
+}
+
+function setViewPreset(kind) {
+  if (!lastMesh) return;
+  const box = new THREE.Box3().setFromObject(group);
+  if (box.isEmpty()) return;
+  const center = box.getCenter(new THREE.Vector3());
+  const size = Math.max(box.getSize(new THREE.Vector3()).length(), 1e-4);
+  controls.target.copy(center);
+  camera.up.set(0, 1, 0);
+  if (kind === "top") {
+    camera.up.set(0, 0, -1);
+    camera.position.copy(center).add(new THREE.Vector3(0, size * 1.5, 0));
+  } else {
+    camera.position.copy(center).add(
+      new THREE.Vector3(1.1, 0.7, 1.3).normalize().multiplyScalar(size * 1.2));
+  }
+  camera.near = Math.max(size * 1e-5, 1e-4);
+  camera.far = Math.max(size * 20, 1000);
+  if (camera.isOrthographicCamera) setOrthoHeight(size * 1.3);
+  else {
+    camera.aspect = (sceneRoot.clientWidth || 1) / (sceneRoot.clientHeight || 1);
+    camera.updateProjectionMatrix();
+  }
+  camera.lookAt(center);
+  controls.update();
+}
+
+function cameraState() {
+  return {
+    projection: camera.isOrthographicCamera ? "orthographic" : "perspective",
+    position: camera.position.toArray(),
+    target: controls.target.toArray(),
+    up: camera.up.toArray(),
+    zoom: camera.zoom,
+    ortho_height: camera.isOrthographicCamera ? camera.top - camera.bottom : null,
+  };
+}
+
+function validVector(value) {
+  return Array.isArray(value) && value.length === 3
+    && value.every((item) => Number.isFinite(Number(item)));
+}
+
+function applyCameraState(state) {
+  if (!state || !validVector(state.position) || !validVector(state.target)
+      || !validVector(state.up)) return false;
+  if ((state.projection === "orthographic") !== (projection === "orthographic")) {
+    setProjection(state.projection === "orthographic" ? "orthographic" : "perspective");
+  }
+  camera.position.fromArray(state.position.map(Number));
+  camera.up.fromArray(state.up.map(Number));
+  controls.target.fromArray(state.target.map(Number));
+  if (camera.isOrthographicCamera) {
+    if (Number.isFinite(Number(state.ortho_height)) && Number(state.ortho_height) > 0) {
+      setOrthoHeight(Number(state.ortho_height));
+    }
+    if (Number.isFinite(Number(state.zoom)) && Number(state.zoom) > 0) {
+      camera.zoom = Number(state.zoom);
+      camera.updateProjectionMatrix();
+    }
+  }
+  camera.lookAt(controls.target);
+  controls.update();
+  resizeView();
+  updateProjectionButton();
+  return true;
 }
 
 /* ---------- 2D source map ---------- */
@@ -1632,6 +1802,7 @@ function renderResult(data, mesh) {
   addPoints(mesh.points, mesh.zmin, mesh.zmax);
   addContours(mesh.contours || []);
   attachFaultsToSurface(mesh);
+  applyLayers();
   setExaggeration(autoExaggeration(mesh));
   $("hud-title").textContent = `${mesh.shape[0]} × ${mesh.shape[1]} grid`;
   $("zmin").textContent = mesh.zmin.toFixed(2);
@@ -1769,6 +1940,8 @@ function projectBody() {
     if ($(key).value !== "") body.append(key, $(key).value);
   }
   if (lastJob?.id) body.append("job_id", lastJob.id);
+  body.append("camera", JSON.stringify(cameraState()));
+  body.append("layers", JSON.stringify(layerState()));
   return body;
 }
 
@@ -1875,12 +2048,14 @@ async function loadProject(id) {
   renderFiles();
   schedulePreview();
   lastJob = null;
+  if (meta.settings.layers) applyLayerState(meta.settings.layers);
   if (meta.has_result && meta.downloads.mesh) {
     const [mesh, metrics] = await Promise.all([
       fetch(meta.downloads.mesh).then((response) => response.json()),
       fetch(`/api/projects/${id}/metrics`).then((response) => response.json()),
     ]);
     renderResult({ metrics, downloads: meta.downloads }, mesh);
+    applyCameraState(meta.settings.camera);
     statusBox.textContent = `Loaded “${meta.name}” with result.`;
   } else {
     showTab("map");
@@ -2045,6 +2220,16 @@ $("exaggeration-auto").addEventListener("click", () => {
   fitView();
 });
 $("reset").addEventListener("click", fitView);
+$("view-iso").addEventListener("click", () => setViewPreset("iso"));
+$("view-top").addEventListener("click", () => setViewPreset("top"));
+$("view-fit").addEventListener("click", fitView);
+$("view-projection").addEventListener("click", () => {
+  setProjection(camera.isOrthographicCamera ? "perspective" : "orthographic");
+});
+$("snapshot").addEventListener("click", downloadSnapshot);
+for (const name of ["surface", "points", "contours", "faults", "wireframe"]) {
+  $("layer-" + name).addEventListener("change", applyLayers);
+}
 
 renderer.setAnimationLoop(() => {
   controls.update();

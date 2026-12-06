@@ -35,6 +35,13 @@ python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
 
 Open <http://127.0.0.1:8000>.  Example inputs are in `examples/`.
 
+## View controls
+
+The result toolbar has `Iso`, `Top`, `Fit`, an orthographic/perspective
+toggle, and a `PNG` snapshot. The `Layers` panel toggles the surface, points,
+contours, faults and wireframe. Camera mode, position, target and layer state
+are saved with the project and restored when it is opened.
+
 ## Surface color
 
 The 3D surface uses a viridis palette with sRGB output, no tone mapping and an

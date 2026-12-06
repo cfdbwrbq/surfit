@@ -1,4 +1,5 @@
 const { chromium } = require('playwright');
+const fs = require('fs');
 (async () => {
   const browser = await chromium.launch({ headless: true, args: ['--use-gl=swiftshader'] });
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
@@ -36,6 +37,25 @@ const { chromium } = require('playwright');
   await page.click('#solve');
   await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Done'), null, { timeout: 30000 });
   await page.waitForFunction(() => document.querySelector('#quality').textContent.includes('f_points'), null, { timeout: 5000 });
+  await page.click('#view-top');
+  await page.click('#view-projection');
+  if ((await page.textContent('#view-projection')) !== 'Persp') {
+    throw new Error('orthographic projection did not switch');
+  }
+  await page.click('.layers-panel summary');
+  await page.uncheck('#layer-contours');
+  await page.check('#layer-wireframe');
+  await page.check('#layer-contours');
+  await page.uncheck('#layer-wireframe');
+  const snapshotPromise = page.waitForEvent('download');
+  await page.click('#snapshot');
+  const snapshot = await snapshotPromise;
+  if (snapshot.suggestedFilename() !== 'surfit-scene.png') {
+    throw new Error('wrong snapshot filename: ' + snapshot.suggestedFilename());
+  }
+  if (fs.statSync(await snapshot.path()).size < 1000) {
+    throw new Error('PNG snapshot is empty');
+  }
   const legend = await page.evaluate(() => ({
     min: document.querySelector('#zmin').textContent,
     max: document.querySelector('#zmax').textContent,
@@ -71,6 +91,9 @@ const { chromium } = require('playwright');
   }));
   if (loaded.tab !== 'result' || loaded.title !== '13 × 13 grid') {
     throw new Error('project did not restore result: ' + JSON.stringify(loaded));
+  }
+  if ((await page.textContent('#view-projection')) !== 'Persp') {
+    throw new Error('project did not restore orthographic camera');
   }
   await page.screenshot({ path: '/tmp/studio-loaded.png', fullPage: true });
 

@@ -159,6 +159,10 @@ Testing
    * - ``python3 src/pysurfit/tests/test_threadlocal_state.py``
      - two real solves in two threads give the solo hashes, overlap in time,
        and keep their DEMs; a task released by one thread is safe in another
+   * - ``python3 src/pysurfit/tests/fuzz_loaders.py``
+     - six native loaders are fed deterministic truncated, spliced and
+       byte-flipped inputs in isolated processes; a case passes on a normal
+       result or a Python exception, but a crash or timeout fails the gate
    * - ``python3 src/pysurfit/tests/test_realworld.py``
      - the eight realworld corpora run as live Python traces in temporary
        directories; no Tcl, no fixed golden hashes, numeric output is checked
@@ -207,9 +211,11 @@ installs into an isolated directory and solves there without
 ``LD_LIBRARY_PATH``.  It needs no Tcl or SWIG.
 
 The separate ``ci/check-sanitizers.sh`` builds ``build-asan`` with
-AddressSanitizer and UndefinedBehaviorSanitizer and runs the golden traces, the
-Session state tests and the stress test under those runtimes.  Any sanitizer
-report fails the gate.  TSan is not part of CI: the system Python is not
+AddressSanitizer and UndefinedBehaviorSanitizer and runs the malformed-input
+fuzzer, the golden traces, the Session state tests and the stress test under
+those runtimes.  Any sanitizer report fails the gate.  The ASan process also
+preloads libstdc++ after libasan so C++ exceptions from rejected inputs do not
+trip ASan's ``__cxa_throw`` interceptor.  TSan is not part of CI: the system Python is not
 instrumented, and on current kernels it needs a separate build with ASLR
 disabled (``setarch -R``); it is a manual diagnostic, not a stable gate.
 

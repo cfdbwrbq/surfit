@@ -64,6 +64,7 @@ run selfcheck "$PYTHON" "$HERE/ci/selfcheck.py"
 step "Python golden traces for 3.7.2"
 run golden "$PYTHON" "$TESTS/run_golden.py"
 run golden-numeric "$PYTHON" "$TESTS/test_golden_numeric.py"
+run fuzz "$PYTHON" "$TESTS/fuzz_loaders.py" --cases 24
 
 step "realworld pipelines, as live Python programs"
 run realworld "$PYTHON" "$TESTS/test_realworld.py"

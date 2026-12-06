@@ -98,7 +98,19 @@ case "$ASAN_LIB" in
 esac
 [ -f "$ASAN_LIB" ] || fail "the ASan runtime $ASAN_LIB does not exist"
 
-LD_PRELOAD="$ASAN_LIB${LD_PRELOAD:+:$LD_PRELOAD}"
+# The pybind11 extension loads libstdc++ after Python starts.  With only
+# libasan preloaded, ASan cannot resolve the real __cxa_throw symbol and a
+# C++ exception from a malformed file aborts the interpreter with an internal
+# CHECK.  Keep ASan first, then expose libstdc++ to the resolver.
+CXX=${CXX:-g++}
+CXX_LIB=$("$CXX" -print-file-name=libstdc++.so 2>/dev/null || true)
+case "$CXX_LIB" in
+    /*) ;;
+    *) fail "'$CXX -print-file-name=libstdc++.so' returned '$CXX_LIB'" ;;
+esac
+[ -f "$CXX_LIB" ] || fail "the C++ runtime $CXX_LIB does not exist"
+
+LD_PRELOAD="$ASAN_LIB:$CXX_LIB${LD_PRELOAD:+:$LD_PRELOAD}"
 export LD_PRELOAD
 
 # Leaks are switched off because neither the system Python nor the third-party
@@ -115,6 +127,9 @@ echo "SURFIT_BIN: $SURFIT_BIN"
 # Importing the instrumented extension is the real preflight: without the
 # preload, ASan aborts here with "ASan runtime does not come first".
 "$PYTHON" -c 'import surfit; print("loaded:", surfit.__file__)'
+
+step "fuzz malformed input files under ASan/UBSan"
+"$PYTHON" -u "$TESTS/fuzz_loaders.py" --cases 24
 
 step "Python golden traces under ASan/UBSan"
 "$PYTHON" -u "$TESTS/run_golden.py"

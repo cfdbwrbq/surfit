@@ -82,7 +82,7 @@ Wheel 是 runtime；`.agents/skills/surfit/SKILL.md` 是操作说明。
 每次 [release](https://github.com/cfdbwrbq/surfit/releases) 都附带 Linux x86_64 wheel（CPython 3.9–3.13）。选择对应解释器的 wheel，例如 CPython 3.12：
 
 ```bash
-pip install https://github.com/cfdbwrbq/surfit/releases/download/v3.8.0/surfit-3.8.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+pip install https://github.com/cfdbwrbq/surfit/releases/download/v3.8.1/surfit-3.8.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
 ```
 
 从源码安装需要 CMake 和 C++ 编译器：

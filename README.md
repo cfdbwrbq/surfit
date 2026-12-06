@@ -100,7 +100,7 @@ Linux x86_64 wheels (CPython 3.9–3.13) are attached to each
 interpreter, for example CPython 3.12:
 
 ```bash
-pip install https://github.com/cfdbwrbq/surfit/releases/download/v3.8.0/surfit-3.8.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+pip install https://github.com/cfdbwrbq/surfit/releases/download/v3.8.1/surfit-3.8.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
 ```
 
 From source, with CMake and a C++ compiler:
@@ -243,10 +243,12 @@ ci/check.sh
 
 ## License
 
-GNU General Public License, version 2. See [LICENSE](LICENSE) and
+GNU General Public License, version 2. See [LICENSE](LICENSE),
+[THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) and
 [AI_DISCLOSURE.md](AI_DISCLOSURE.md).
 
 The original engine and its Tcl front end are by M. V. Dmitrievsky and
 V. N. Kutrunov (2002–2015). The 2026 Python port was written by AI coding
 agents under human direction; the maintainer is responsible for the result.
-The vendored CDT triangulation is MPL-2.0.
+The vendored CDT triangulation is MPL-2.0; the other third-party notices are
+collected in `THIRD_PARTY_LICENSES.md`.

@@ -10,7 +10,6 @@
 #define CDT_pDqrlveWIOrIWeUCkPqX
 
 #include "Triangulation.h"
-#include "portable_nth_element.hpp"
 
 #include <algorithm>
 #include <cassert>
@@ -2488,7 +2487,7 @@ void Triangulation<T, TNearPointLocator>::insertVertices_KDTreeBFS(
         const It midIt = first + len / 2;
         if(box.max.x - box.min.x >= box.max.y - box.min.y)
         {
-            detail::portable_nth_element(first, midIt, last, cmpX);
+            std::nth_element(first, midIt, last, cmpX);
             mid = *midIt;
             const T split = vertices[mid].x;
             newBoxMin.x = split;
@@ -2498,7 +2497,7 @@ void Triangulation<T, TNearPointLocator>::insertVertices_KDTreeBFS(
         }
         else
         {
-            detail::portable_nth_element(first, midIt, last, cmpY);
+            std::nth_element(first, midIt, last, cmpY);
             mid = *midIt;
             const T split = vertices[mid].y;
             newBoxMin.x = box.min.x;

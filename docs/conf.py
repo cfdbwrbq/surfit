@@ -31,7 +31,7 @@ root_doc = "index"
 # One of the two trees is built per invocation: sphinx-build -D language=ru ...
 
 version = "3.8"
-release = "3.8.0"
+release = "3.8.1"
 
 try:
     import sphinx_nefertiti  # noqa: F401

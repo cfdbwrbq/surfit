@@ -80,5 +80,10 @@ else()
 		install(TARGETS ${PROJ_NAME} DESTINATION surfit)
 		install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/python/surfit/"
 		        DESTINATION surfit)
+		# Keep the licence and third-party notices with the binary.
+		install(FILES
+			"${CMAKE_SOURCE_DIR}/../LICENSE"
+			"${CMAKE_SOURCE_DIR}/../THIRD_PARTY_LICENSES.md"
+			DESTINATION surfit)
 	endif()
 endif()

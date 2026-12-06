@@ -23,7 +23,7 @@
 #include "solvers.h"
 
 #include "variables.h"
-#include "variables_tcl.h"
+#include "variables_commands.h"
 #include "vec.h"
 
 namespace surfit {

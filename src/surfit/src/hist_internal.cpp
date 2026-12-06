@@ -30,7 +30,7 @@
 #include "hist_internal.h"
 #include "surf.h"
 #include "points.h"
-#include "variables_tcl.h"
+#include "variables_commands.h"
 
 #include <float.h>
 #include <algorithm>

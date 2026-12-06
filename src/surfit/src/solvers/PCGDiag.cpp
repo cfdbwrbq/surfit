@@ -5,7 +5,7 @@
 #include "vec.h"
 #include "vec_alg.h"
 #include "../matr.h"
-#include "../variables_tcl.h"
+#include "../variables_commands.h"
 
 namespace surfit {
 

@@ -19,7 +19,7 @@
 
 #include "globe_ie.h"
 #include "dem.h"
-#include "surf_tcl.h"
+#include "surf_commands.h"
 #include "shortvec.h"
 #include "vec.h"
 #include "surf.h"

@@ -25,7 +25,7 @@
 #include "vec.h"
 #include "free_elements.h"
 #include "bitvec.h"
-#include "variables_tcl.h"
+#include "variables_commands.h"
 #include "solvers.h"
 #include "matr_eye.h"
 #include "grid.h"

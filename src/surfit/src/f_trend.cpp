@@ -29,7 +29,7 @@
 #include "matrD1.h"
 #include "matrD2.h"
 #include "solvers.h"
-#include "variables_tcl.h"
+#include "variables_commands.h"
 #include "bitvec.h"
 #include "grid.h"
 #include "curv.h"

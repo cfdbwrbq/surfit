@@ -27,7 +27,7 @@
 #include "curv.h"
 #include "fileio.h"
 #include "vec.h"
-#include "variables_tcl.h"
+#include "variables_commands.h"
 #include "grid.h"
 
 namespace surfit {

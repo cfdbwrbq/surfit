@@ -41,16 +41,16 @@
 #include "globe_state.h"
 #include "globe.h"
 #include "globe_variables.h"
-#include "dem_tcl.h"
-#include "dems_tcl.h"
-#include "globe_surf_tcl.h"
+#include "dem_commands.h"
+#include "dems_commands.h"
+#include "globe_surf_commands.h"
 
 // freeflow: the law-of-conservation-of-mass rules
 #include "flow_variables.h"
-#include "flow_points_tcl.h"
-#include "flow_curvs_tcl.h"
-#include "flow_surf_tcl.h"
-#include "f_lcm_simple_tcl.h"
+#include "flow_points_commands.h"
+#include "flow_curvs_commands.h"
+#include "flow_surf_commands.h"
+#include "f_lcm_simple_commands.h"
 
 namespace py = pybind11;
 

@@ -24,7 +24,7 @@
 #include "vec.h"
 #include "free_elements.h"
 #include "grid.h"
-#include "variables_tcl.h"
+#include "variables_commands.h"
 #include "bitvec.h"
 #include "matr_diag.h"
 

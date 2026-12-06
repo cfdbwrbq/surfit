@@ -29,7 +29,7 @@
 #include "curv.h"
 #include "curv_internal.h"
 #include "grid.h"
-#include "variables_tcl.h"
+#include "variables_commands.h"
 #include "variables_internal.h"
 
 #include "grid_user.h"

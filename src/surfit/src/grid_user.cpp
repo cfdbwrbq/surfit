@@ -26,9 +26,9 @@
 #include "vec.h"
 #include "surf.h"
 #include "surf_internal.h"
-#include "surf_tcl.h"
-#include "variables_tcl.h"
-#include "grid_tcl.h"
+#include "surf_commands.h"
+#include "variables_commands.h"
+#include "grid_commands.h"
 #include "variables.h"
 
 #include "grid_user.h"

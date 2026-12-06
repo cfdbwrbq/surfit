@@ -28,8 +28,8 @@
 
 #include "dem.h"
 #include "dem_internal.h"
-#include "dem_tcl.h"
-#include "dems_tcl.h"
+#include "dem_commands.h"
+#include "dems_commands.h"
 #include "datafile.h"
 #include "free_elements.h"
 

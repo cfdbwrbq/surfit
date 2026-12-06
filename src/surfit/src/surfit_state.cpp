@@ -36,7 +36,7 @@
 #include "free_elements.h"
 
 #include "variables.h"
-#include "variables_tcl.h"
+#include "variables_commands.h"
 #include "variables_internal.h"
 
 #include "data_manager.h"

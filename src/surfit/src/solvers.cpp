@@ -21,7 +21,7 @@
 #include "solvers.h"
 #include "surfit_solvers.h"
 #include "variables.h"
-#include "variables_tcl.h"
+#include "variables_commands.h"
 #include "variables_internal.h"
 #include "fileio.h"
 

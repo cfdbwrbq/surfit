@@ -1,6 +1,6 @@
 
 /*------------------------------------------------------------------------------
- *	$Id: cntr_tcl.cpp 823 2006-07-12 10:15:53Z mishadm $
+ *	$Id: cntr_commands.cpp 823 2006-07-12 10:15:53Z mishadm $
  *
  *	Copyright (c) 2002-2006 by M. V. Dmitrievsky and V. N. Kutrunov
  *	See COPYING file for copying and redistribution conditions.

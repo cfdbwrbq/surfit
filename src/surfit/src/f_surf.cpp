@@ -21,7 +21,7 @@
 #include "f_surf.h"
 #include "surf.h"
 #include "solvers.h"
-#include "variables_tcl.h"
+#include "variables_commands.h"
 #include "matr.h"
 #include "vec.h"
 #include "bitvec.h"

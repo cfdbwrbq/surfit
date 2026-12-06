@@ -25,7 +25,7 @@
 #include "mask.h"
 #include "grid.h"
 #include "bitvec.h"
-#include "variables_tcl.h"
+#include "variables_commands.h"
 #include "vec.h"
 #include "matr_eye.h"
 

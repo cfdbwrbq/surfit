@@ -27,7 +27,7 @@
 #include "vec.h"
 #include "matr.h"
 #include "solvers.h"
-#include "variables_tcl.h"
+#include "variables_commands.h"
 #include "free_elements.h"
 #include "pnts_internal.h"
 #include "grid.h"

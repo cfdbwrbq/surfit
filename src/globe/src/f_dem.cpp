@@ -25,7 +25,7 @@
 #include "dem.h"
 #include "matr.h"
 #include "solvers.h"
-#include "variables_tcl.h"
+#include "variables_commands.h"
 #include "grid.h"
 #include "grid_internal.h"
 #include "matr_eye.h"

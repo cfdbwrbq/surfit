@@ -24,7 +24,7 @@
 #include "f_value.h"
 #include "bitvec.h"
 #include "vec.h"
-#include "variables_tcl.h"
+#include "variables_commands.h"
 #include "bitvec.h"
 #include "matr_eye.h"
 #include "solvers.h"

@@ -30,7 +30,7 @@
 #include "grid.h"
 #include "grid_internal.h"
 #include "grid_line.h"
-#include "variables_tcl.h"
+#include "variables_commands.h"
 #include "variables_internal.h"
 #include "points.h"
 #include "curv.h"

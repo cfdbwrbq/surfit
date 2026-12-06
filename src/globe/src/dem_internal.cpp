@@ -34,7 +34,7 @@
 #include "mask.h"
 #include "points.h"
 #include "grid_line.h"
-#include "variables_tcl.h"
+#include "variables_commands.h"
 #include "variables_internal.h"
 #include "sort_alg.h"
 #include "globe_variables.h"

@@ -30,7 +30,7 @@
 #include "grid.h"
 #include "curv.h"
 #include "grid_line.h"
-#include "variables_tcl.h"
+#include "variables_commands.h"
 #include "solvers.h"
 #include "f_completer.h"
 #include "f_fault.h"

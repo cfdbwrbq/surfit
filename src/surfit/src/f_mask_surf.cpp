@@ -26,7 +26,7 @@
 #include "matr.h"
 #include "matr_eye.h"
 #include "solvers.h"
-#include "variables_tcl.h"
+#include "variables_commands.h"
 #include "bitvec.h"
 #include "grid_line.h"
 

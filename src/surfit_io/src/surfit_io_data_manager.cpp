@@ -23,11 +23,11 @@
 #include "variables.h"
 #include "fileio.h"
 #include "boolvec.h"
-#include "surf_io_tcl.h"
-#include "pnts_io_tcl.h"
-#include "curv_io_tcl.h"
-#include "cntr_io_tcl.h"
-#include "area_io_tcl.h"
+#include "surf_io_commands.h"
+#include "pnts_io_commands.h"
+#include "curv_io_commands.h"
+#include "cntr_io_commands.h"
+#include "area_io_commands.h"
 
 #include "sstuff.h"
 

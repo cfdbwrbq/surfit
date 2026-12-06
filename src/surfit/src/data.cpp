@@ -19,7 +19,7 @@
 
 #include "surfit_ie.h"
 #include "surfit_data.h"
-#include "variables_tcl.h"
+#include "variables_commands.h"
 #include "variables.h"
 #include "functional.h"
 

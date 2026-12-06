@@ -30,7 +30,7 @@
 #include "surf.h"
 #include "bitvec.h"
 #include "vec.h"
-#include "variables_tcl.h"
+#include "variables_commands.h"
 #include "variables_internal.h"
 
 #include <errno.h>

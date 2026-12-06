@@ -27,7 +27,7 @@
 #include "matr.h"
 #include "vec.h"
 #include "solvers.h"
-#include "variables_tcl.h"
+#include "variables_commands.h"
 #include "grid.h"
 #include "matrD1.h"
 #include "matrD1_aniso.h"

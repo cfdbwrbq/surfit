@@ -22,7 +22,7 @@
 #include "vec.h"
 #include "bitvec.h"
 #include "free_elements.h"
-#include "variables_tcl.h"
+#include "variables_commands.h"
 #include "threads.h"
 
 #include <float.h>

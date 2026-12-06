@@ -22,7 +22,7 @@
 #include "fileio.h"
 
 #include "flow_surf_internal.h"
-#include "variables_tcl.h"
+#include "variables_commands.h"
 #include "surf.h"
 #include "grid.h"
 #include "vec.h"

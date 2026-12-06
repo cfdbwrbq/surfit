@@ -6,7 +6,7 @@
 #include "vec.h"
 #include "bitvec.h"
 #include "grid_user.h"
-#include "variables_tcl.h"
+#include "variables_commands.h"
 
 #include <algorithm>
 #include <vector>

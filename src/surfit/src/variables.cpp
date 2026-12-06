@@ -24,11 +24,11 @@
 #include "datafile.h"
 
 #include "variables.h"
-#include "variables_tcl.h"
+#include "variables_commands.h"
 #include "variables_internal.h"
 #include "license.h"
 #include "threads.h"
-#include "other_tcl.h"
+#include "other_commands.h"
 
 #include "rnd.h"
 #include "data_manager.h"

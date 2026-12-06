@@ -35,6 +35,12 @@ python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
 
 Open <http://127.0.0.1:8000>.  Example inputs are in `examples/`.
 
+## Theme
+
+SURFIT STUDIO uses a dark graphite/slate workspace with a warm amber accent.
+The 3D scene, source map and section canvas share the same dark background; the
+surface colors remain the quantitative viridis scale.
+
 ## View controls
 
 The result toolbar has `Iso`, `Top`, `Fit`, an orthographic/perspective

@@ -918,7 +918,7 @@ async function deleteLine(row) {
 /* ---------- 3D ---------- */
 const sceneRoot = $("scene");
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xe7f0f5);
+scene.background = new THREE.Color(0x0f181d);
 const perspectiveCamera = new THREE.PerspectiveCamera(42, 1, 0.01, 10000);
 const orthographicCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 10000);
 let camera = perspectiveCamera;
@@ -1104,7 +1104,7 @@ function addAxes(mesh) {
     const line = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color }));
     line.name = "axis-" + name;
     groupAxes.add(line);
-    const label = axisLabel(name, "#132733");
+    const label = axisLabel(name, "#e7eef2");
     label.position.copy(end).add(new THREE.Vector3(0, span * 0.025, 0));
     label.scale.set(span * 0.09, span * 0.045, 1);
     groupAxes.add(label);
@@ -1134,7 +1134,7 @@ function addContours(contours) {
     for (const [x, y, z] of contour.points) positions.push(x, z, -y);
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-    const line = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color: 0x205f48 }));
+    const line = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color: 0x8ec9b4 }));
     line.name = "contours";
     group.add(line);
   }
@@ -1162,7 +1162,7 @@ function attachFaultsToSurface(mesh) {
     }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-    const line = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color: 0xb52d1e }));
+    const line = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color: 0xe06b4e }));
     line.name = "faults";
     group.add(line);
   }
@@ -1367,7 +1367,7 @@ function drawMap(sources) {
   const ctx = canvas.getContext("2d");
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, width, height);
-  ctx.fillStyle = "#e7f0f5";
+  ctx.fillStyle = "#0f181d";
   ctx.fillRect(0, 0, width, height);
 
   const data = sources || sourceData;
@@ -1395,7 +1395,7 @@ function drawMap(sources) {
   ctx.translate(mapView.x, mapView.y);
   ctx.scale(mapView.zoom, mapView.zoom);
 
-  ctx.strokeStyle = "#d2e1e8";
+  ctx.strokeStyle = "#24343c";
   ctx.lineWidth = 1 / mapView.zoom;
   for (let i = 0; i <= 6; i += 1) {
     const x = pad + i * (width - pad * 2) / 6;
@@ -1403,7 +1403,7 @@ function drawMap(sources) {
     ctx.beginPath(); ctx.moveTo(x, pad); ctx.lineTo(x, height - pad); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(width - pad, y); ctx.stroke();
   }
-  ctx.strokeStyle = "#9eb5c1";
+  ctx.strokeStyle = "#4b616b";
   ctx.lineWidth = 1 / mapView.zoom;
   ctx.strokeRect(pad, pad, width - pad * 2, height - pad * 2);
 
@@ -1413,9 +1413,9 @@ function drawMap(sources) {
       if (index === 0) ctx.moveTo(tx(x), ty(y)); else ctx.lineTo(tx(x), ty(y));
     });
     ctx.closePath();
-    ctx.fillStyle = "rgba(180, 71, 47, 0.12)";
+    ctx.fillStyle = "rgba(224, 164, 92, 0.12)";
     ctx.fill();
-    ctx.strokeStyle = "#b4472f";
+    ctx.strokeStyle = "#e0a45c";
     ctx.lineWidth = 1.5 / mapView.zoom;
     ctx.stroke();
   }
@@ -1447,7 +1447,7 @@ function drawMap(sources) {
     ctx.beginPath();
     ctx.moveTo(ax, ay);
     ctx.lineTo(bx, by);
-    ctx.strokeStyle = "#1b6388";
+    ctx.strokeStyle = "#e0a45c";
     ctx.lineWidth = 2 / mapView.zoom;
     ctx.setLineDash([6 / mapView.zoom, 5 / mapView.zoom]);
     ctx.stroke();
@@ -1455,12 +1455,12 @@ function drawMap(sources) {
     for (const [x, y, label] of [[ax, ay, "A"], [bx, by, "B"]]) {
       ctx.beginPath();
       ctx.arc(x, y, 5 / mapView.zoom, 0, Math.PI * 2);
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = "#0f181d";
       ctx.fill();
-      ctx.strokeStyle = "#1b6388";
+      ctx.strokeStyle = "#e0a45c";
       ctx.lineWidth = 2 / mapView.zoom;
       ctx.stroke();
-      ctx.fillStyle = "#1b6388";
+      ctx.fillStyle = "#e0a45c";
       ctx.font = `${11 / mapView.zoom}px sans-serif`;
       ctx.fillText(label, x + 8 / mapView.zoom, y - 7 / mapView.zoom);
     }
@@ -1471,7 +1471,7 @@ function drawMap(sources) {
     contour.points.forEach(([x, y], index) => {
       if (index === 0) ctx.moveTo(tx(x), ty(y)); else ctx.lineTo(tx(x), ty(y));
     });
-    ctx.strokeStyle = "#24634c";
+    ctx.strokeStyle = "#8ec9b4";
     ctx.lineWidth = 2 / mapView.zoom;
     ctx.stroke();
   }
@@ -1480,18 +1480,18 @@ function drawMap(sources) {
     fault.points.forEach(([x, y], index) => {
       if (index === 0) ctx.moveTo(tx(x), ty(y)); else ctx.lineTo(tx(x), ty(y));
     });
-    ctx.strokeStyle = "#b4472f";
+    ctx.strokeStyle = "#e0a45c";
     ctx.lineWidth = 2.5 / mapView.zoom;
     ctx.stroke();
   }
-  ctx.fillStyle = "#132733";
+  ctx.fillStyle = "#e7eef2";
   for (const [x, y] of data.points || []) {
     ctx.beginPath();
     ctx.arc(tx(x), ty(y), 3 / mapView.zoom, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
-  ctx.fillStyle = "#607987";
+  ctx.fillStyle = "#9aadb7";
   ctx.font = "11px sans-serif";
   ctx.fillText(`x: ${bounds.minX.toFixed(2)} … ${bounds.maxX.toFixed(2)}`, pad + 6, height - pad - 8);
   ctx.textAlign = "right";
@@ -1584,14 +1584,14 @@ function drawSection() {
   ctx.lineTo(sx(profile.distances[profile.distances.length - 1]), height - pad);
   ctx.lineTo(sx(profile.distances[0]), height - pad);
   ctx.closePath();
-  ctx.fillStyle = "#cfe2ea";
+  ctx.fillStyle = "#1b272d";
   ctx.fill();
   ctx.beginPath();
   profile.values.forEach((z, index) => {
     const x = sx(profile.distances[index]), y = sy(z);
     if (index === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   });
-  ctx.strokeStyle = "#1b6388";
+  ctx.strokeStyle = "#e0a45c";
   ctx.lineWidth = 2;
   ctx.stroke();
   $("section-note").textContent = `${profile.values.length} samples · z ${zmin.toFixed(2)} … ${zmax.toFixed(2)} · length ${profile.length.toFixed(2)}`;

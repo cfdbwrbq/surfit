@@ -3,9 +3,10 @@
 # Builds surfit and runs every check, the way continuous integration does.
 #
 #   ci/check.sh            build, the Python test suite, every Python example,
-#                          the golden traces, the viewer, sessions, the
-#                          documentation trees, and a wheel that installs and
-#                          solves on its own (about twenty minutes)
+#                          the golden traces, the realworld pipelines, the
+#                          viewer, sessions, the documentation trees, and a
+#                          wheel that installs and solves on its own (about
+#                          twenty minutes)
 #
 # Everything happens in build-ci/, so a development build is left alone:
 # the documentation, when sphinx is installed, is built into build-ci/docs-html.
@@ -63,6 +64,9 @@ run selfcheck "$PYTHON" "$HERE/ci/selfcheck.py"
 step "Python golden traces for 3.7.2"
 run golden "$PYTHON" "$TESTS/run_golden.py"
 run golden-numeric "$PYTHON" "$TESTS/test_golden_numeric.py"
+
+step "realworld pipelines, as live Python programs"
+run realworld "$PYTHON" "$TESTS/test_realworld.py"
 
 step "every Python example, as its own program"
 run examples "$PYTHON" "$TESTS/test_examples.py"
@@ -220,6 +224,7 @@ run plugin-state "$PYTHON" "$TESTS/test_plugin_state.py"
 
 step "thread-local engine state, two solves in two threads"
 run threadlocal "$PYTHON" "$TESTS/test_threadlocal_state.py"
+run stress "$PYTHON" "$TESTS/test_stress_sessions.py"
 
 step "serial sstuff pool mode"
 run serial "$PYTHON" "$TESTS/test_serial.py"

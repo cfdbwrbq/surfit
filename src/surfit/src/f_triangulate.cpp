@@ -34,7 +34,7 @@
 
 namespace surfit {
 
-f_triangulate::f_triangulate() : f_method(get_method_name()) 
+f_triangulate::f_triangulate() : f_method("triangulation")
 {
 };
 

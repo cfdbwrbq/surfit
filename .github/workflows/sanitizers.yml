@@ -1,0 +1,56 @@
+name: sanitizers
+
+on:
+  push:
+    branches: [master]
+    paths-ignore: ["workbench/**"]
+  pull_request:
+    paths-ignore: ["workbench/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sanitizers-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  asan-ubsan:
+    # AddressSanitizer and UBSan over the engine and the Python bindings; the
+    # job builds separately from ci/check.sh, so a failure here names the
+    # sanitizer gate and a normal CI run is not paying for it.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: build and sanitizer packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            g++ make cmake libjpeg-dev libnetcdf-dev zlib1g-dev
+
+      - name: python packages
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy tqdm pybind11
+
+      - name: ASan + UBSan gate
+        env:
+          PYTHON: python
+        run: ci/check-sanitizers.sh
+
+      - name: keep the build log on failure
+        if: failure()
+        run: |
+          for log in build-asan/CMakeFiles/CMakeOutput.log build-asan/CMakeFiles/CMakeError.log; do
+            if [ -f "$log" ]; then
+              echo "--- $log ---"
+              tail -80 "$log"
+            fi
+          done

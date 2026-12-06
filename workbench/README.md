@@ -35,6 +35,14 @@ python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
 
 Open <http://127.0.0.1:8000>.  Example inputs are in `examples/`.
 
+## Layout
+
+The workspace is split into three working columns: sources, grid and rules on
+the left; the 3D scene in the centre; the result inspector (metrics, colorbar,
+quality and A/B controls) on the right. The cross-section profile is docked
+below the scene, while project actions, solver status and downloads live in the
+top command bar.
+
 ## Theme
 
 SURFIT STUDIO uses a dark graphite/slate workspace with a warm amber accent.

@@ -295,3 +295,78 @@ html[data-theme="dark"] .map-legend { background: rgba(26, 39, 45, .92); }
 html[data-theme="dark"] .map-legend .dot.point { background: var(--ink); }
 html[data-theme="dark"] .map-legend .dot.contour { background: var(--green); }
 html[data-theme="dark"] .map-legend .dot.fault { background: #e06b4e; }
+
+/* ---------- workflow / scene / inspector layout ---------- */
+.commandbar {
+  height: 52px; display: flex; align-items: center; gap: 12px;
+  padding: 6px 14px; background: var(--panel); border-bottom: 1px solid var(--line);
+  position: relative; z-index: 20;
+}
+.commandbar .project-save { display: flex; align-items: center; gap: 6px; }
+.commandbar .project-save label { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 10px; }
+.commandbar .project-save input { width: 150px; margin: 0; padding: 6px 7px; }
+.commandbar .project-save .ghost { height: 30px; padding: 4px 8px; }
+.commandbar .projects { position: relative; margin: 0; }
+.commandbar .projects summary { font-size: 11px; color: var(--ink); }
+.commandbar .project-list {
+  position: absolute; top: 24px; left: 0; width: 280px; max-height: 240px; overflow: auto;
+  z-index: 30; padding: 7px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--panel); box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+}
+.commandbar #status { flex: 1; min-width: 120px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.commandbar #progress { width: 220px; margin: 0; flex: 0 0 auto; }
+.command-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.commandbar .downloads { position: static; display: flex; gap: 7px; }
+.commandbar .downloads a { padding: 4px 6px; }
+.commandbar .report-button { position: static; padding: 5px 8px; }
+.shell { height: calc(100vh - 116px); grid-template-columns: 390px minmax(0, 1fr) 310px; }
+.shell.inspector-hidden { grid-template-columns: 390px minmax(0, 1fr); }
+.center { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.center .workspace { flex: 1; min-height: 0; }
+.section-dock {
+  height: 158px; flex: 0 0 158px; padding: 7px 14px 8px;
+  background: var(--panel); border-top: 1px solid var(--line);
+}
+.section-dock .dock-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.section-dock .hud-kicker { margin: 0; }
+.section-dock #section-canvas { display: block; width: 100%; height: 118px; margin-top: 3px; background: var(--paper); border-radius: 5px; }
+.inspector {
+  min-width: 0; overflow-y: auto; padding: 14px; background: var(--panel);
+  border-left: 1px solid var(--line);
+}
+.inspector-section { border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 10px; }
+.inspector-section h2 { margin: 0 0 7px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.inspector .metrics { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.inspector .metric { padding: 6px 7px; }
+.inspector .legend { position: static; display: flex; align-items: center; gap: 6px; margin-top: 10px; padding: 0; background: transparent; }
+.inspector .ramp { flex: 1; width: auto; }
+.inspector .quality-panel,
+.inspector .section-panel {
+  position: static; width: auto; max-height: none; margin: 10px 0; padding: 0;
+  overflow: visible; border: 0; background: transparent;
+}
+.inspector .quality-panel summary,
+.inspector .section-panel summary { font-size: 11px; color: var(--ink); }
+.inspector .quality { margin-top: 6px; }
+.inspector .section-form { margin-top: 6px; }
+.inspector .section-form .hint { grid-column: 1 / -1; margin: 2px 0 0; }
+@media (max-width: 1100px) {
+  .shell { grid-template-columns: 320px minmax(0, 1fr); }
+  .inspector { display: none; }
+  .commandbar #status { white-space: normal; }
+}
+@media (max-width: 900px) {
+  .topbar { height: 56px; }
+  .commandbar { height: auto; min-height: 52px; flex-wrap: wrap; }
+  .shell { grid-template-columns: 1fr; grid-template-rows: auto minmax(420px, 1fr); height: auto; }
+  .center { min-height: 420px; }
+  .section-dock { height: 150px; flex-basis: 150px; }
+}
+
+/* The center column is narrower now; keep the 3D toolbar readable. */
+.result-hud { flex-wrap: wrap; align-items: flex-start; }
+.result-hud > div:first-child { flex: 0 0 auto; min-width: 150px; }
+.result-hud strong { white-space: nowrap; }
+.result-hud .slider { margin-left: 0; flex: 1 1 250px; max-width: 360px; }
+.result-actions { flex: 1 0 100%; justify-content: flex-end; flex-wrap: wrap; }
+.result-actions .ghost { padding: 5px 7px; }

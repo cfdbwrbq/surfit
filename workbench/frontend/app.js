@@ -143,10 +143,17 @@ function showTab(name) {
   document.querySelectorAll(".tab").forEach((tab) => {
     tab.classList.toggle("is-active", tab.dataset.tab === name);
   });
-  $("map-pane").classList.toggle("is-hidden", name !== "map");
-  $("result-pane").classList.toggle("is-hidden", name !== "result");
-  if (name === "map") drawMap(lastMesh);
-  requestAnimationFrame(resizeView);
+  const result = name === "result";
+  $("map-pane").classList.toggle("is-hidden", result);
+  $("result-pane").classList.toggle("is-hidden", !result);
+  $("inspector").hidden = !result;
+  $("section-dock").hidden = !result;
+  document.querySelector(".shell").classList.toggle("inspector-hidden", !result);
+  if (!result) drawMap(lastMesh);
+  requestAnimationFrame(() => {
+    resizeView();
+    if (result && sectionEndpoints) drawSection();
+  });
 }
 document.querySelectorAll(".tab").forEach((tab) => {
   tab.addEventListener("click", () => showTab(tab.dataset.tab));

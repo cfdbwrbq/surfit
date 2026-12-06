@@ -21,7 +21,31 @@
   </nav>
 </header>
 
-<main class="shell">
+<div class="commandbar">
+  <div class="project-save">
+    <label>Project<input id="project_name" type="text" placeholder="Untitled"></label>
+    <button id="save-project" type="button" class="ghost">Save</button>
+    <button id="import-project" type="button" class="ghost">Import</button>
+    <input id="project-archive" type="file" accept=".zip" hidden>
+  </div>
+  <details class="projects">
+    <summary>Projects</summary>
+    <div id="project-list" class="project-list"></div>
+  </details>
+  <div id="status" class="status">Ready. Add data to begin.</div>
+  <div id="progress" class="progress" hidden>
+    <div id="progress-track" class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+      <div id="progress-fill"></div>
+    </div>
+    <div class="progress-meta"><span id="progress-label"></span><span id="progress-time"></span></div>
+  </div>
+  <div class="command-actions">
+    <div id="downloads" class="downloads"></div>
+    <button id="download-report" type="button" class="report-button">Download report</button>
+  </div>
+</div>
+
+<main class="shell inspector-hidden">
   <aside class="panel">
     <section class="drop-card">
       <div id="dropzone" class="dropzone" tabindex="0">
@@ -40,19 +64,6 @@
       <details class="line-editor">
         <summary>Edit lines <span id="line-count">0</span></summary>
         <div id="line-list" class="line-list"></div>
-      </details>
-    </section>
-
-    <section class="project-card">
-      <div class="project-save">
-        <label>Project name<input id="project_name" type="text" placeholder="Untitled"></label>
-        <button id="save-project" type="button" class="ghost">Save</button>
-        <button id="import-project" type="button" class="ghost">Import</button>
-        <input id="project-archive" type="file" accept=".zip" hidden>
-      </div>
-      <details class="projects">
-        <summary>Saved projects</summary>
-        <div id="project-list" class="project-list"></div>
       </details>
     </section>
 
@@ -138,99 +149,104 @@
         </details>
       </section>
       <button id="solve" type="submit" class="primary">Solve surface</button>
-      <div id="status" class="status">Ready. Add data to begin.</div>
-      <div id="progress" class="progress" hidden>
-        <div id="progress-track" class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
-          <div id="progress-fill"></div>
-        </div>
-        <div class="progress-meta"><span id="progress-label"></span><span id="progress-time"></span></div>
-      </div>
     </form>
   </aside>
 
-  <section class="workspace">
-    <section id="map-pane" class="pane">
-      <canvas id="map"></canvas>
-      <div class="map-hud">
-        <div>
-          <span class="hud-kicker">Map &amp; data</span>
-          <strong id="map-title">Source data</strong>
+  <div class="center">
+    <section class="workspace">
+      <section id="map-pane" class="pane">
+        <canvas id="map"></canvas>
+        <div class="map-hud">
+          <div>
+            <span class="hud-kicker">Map &amp; data</span>
+            <strong id="map-title">Source data</strong>
+          </div>
+          <div class="map-actions">
+            <div id="map-stats" class="map-stats"></div>
+            <label class="map-toggle"><input id="map-surface" type="checkbox">surface</label>
+            <button id="map-zoom-in" type="button" class="map-button" title="zoom in">+</button>
+            <button id="map-zoom-out" type="button" class="map-button" title="zoom out">−</button>
+            <button id="map-reset" type="button" class="map-button" title="reset view">⌂</button>
+          </div>
         </div>
-        <div class="map-actions">
-          <div id="map-stats" class="map-stats"></div>
-          <label class="map-toggle"><input id="map-surface" type="checkbox">surface</label>
-          <button id="map-zoom-in" type="button" class="map-button" title="zoom in">+</button>
-          <button id="map-zoom-out" type="button" class="map-button" title="zoom out">−</button>
-          <button id="map-reset" type="button" class="map-button" title="reset view">⌂</button>
+        <div id="map-empty" class="empty-state">
+          <span class="empty-icon">＋</span>
+          <strong>Drop points, contours or faults</strong>
+          <span>The map shows your source data. The 3D result opens in the next tab.</span>
         </div>
-      </div>
-      <div id="map-empty" class="empty-state">
-        <span class="empty-icon">＋</span>
-        <strong>Drop points, contours or faults</strong>
-        <span>The map shows your source data. The 3D result opens in the next tab.</span>
-      </div>
-      <div class="map-legend"><i class="dot point"></i>points <i class="dot contour"></i>contours <i class="dot fault"></i>faults</div>
+        <div class="map-legend"><i class="dot point"></i>points <i class="dot contour"></i>contours <i class="dot fault"></i>faults</div>
+      </section>
+
+      <section id="result-pane" class="pane is-hidden">
+        <div id="scene"></div>
+        <div class="result-hud">
+          <div>
+            <span class="hud-kicker">Result 3D</span>
+            <strong id="hud-title">No surface yet</strong>
+          </div>
+          <div class="slider">
+            <span>Vertical exaggeration</span>
+            <input id="exaggeration" type="range" min="-2" max="4" step="0.05" value="0"
+                   title="logarithmic scale">
+            <output id="exaggeration-value">×1</output>
+            <button id="exaggeration-auto" type="button" class="ghost small">Auto</button>
+          </div>
+          <div class="result-actions">
+            <button id="view-iso" type="button" class="ghost" title="isometric view">Iso</button>
+            <button id="view-top" type="button" class="ghost" title="top view">Top</button>
+            <button id="view-fit" type="button" class="ghost" title="fit view">Fit</button>
+            <button id="view-projection" type="button" class="ghost" title="toggle orthographic projection">Ortho</button>
+            <button id="snapshot" type="button" class="ghost" title="download a PNG of the scene">PNG</button>
+            <button id="fullscreen" type="button" class="ghost" title="toggle fullscreen">Fullscreen</button>
+            <button id="reset" type="button" class="ghost">Reset view</button>
+          </div>
+        </div>
+        <details class="layers-panel">
+          <summary>Layers</summary>
+          <label class="inline-check"><input id="layer-surface" type="checkbox" checked> surface</label>
+          <label class="inline-check"><input id="layer-points" type="checkbox" checked> points</label>
+          <label class="inline-check"><input id="layer-contours" type="checkbox" checked> contours</label>
+          <label class="inline-check"><input id="layer-faults" type="checkbox" checked> faults</label>
+          <label class="inline-check"><input id="layer-axes" type="checkbox" checked> axes</label>
+          <label class="inline-check"><input id="layer-wireframe" type="checkbox"> wireframe</label>
+          <label class="inline-check"><input id="clip-enabled" type="checkbox"> clip X</label>
+          <input id="clip-position" type="range" min="0" max="1000" value="700" step="1">
+          <output id="clip-value" class="clip-value">off</output>
+        </details>
+      </section>
     </section>
 
-    <section id="result-pane" class="pane is-hidden">
-      <div id="scene"></div>
-      <div class="result-hud">
-        <div>
-          <span class="hud-kicker">Result 3D</span>
-          <strong id="hud-title">No surface yet</strong>
-        </div>
-        <div class="slider">
-          <span>Vertical exaggeration</span>
-          <input id="exaggeration" type="range" min="-2" max="4" step="0.05" value="0"
-                 title="logarithmic scale">
-          <output id="exaggeration-value">×1</output>
-          <button id="exaggeration-auto" type="button" class="ghost small">Auto</button>
-        </div>
-        <div class="result-actions">
-          <button id="view-iso" type="button" class="ghost" title="isometric view">Iso</button>
-          <button id="view-top" type="button" class="ghost" title="top view">Top</button>
-          <button id="view-fit" type="button" class="ghost" title="fit view">Fit</button>
-          <button id="view-projection" type="button" class="ghost" title="toggle orthographic projection">Ortho</button>
-          <button id="snapshot" type="button" class="ghost" title="download a PNG of the scene">PNG</button>
-          <button id="fullscreen" type="button" class="ghost" title="toggle fullscreen">Fullscreen</button>
-          <button id="reset" type="button" class="ghost">Reset view</button>
-        </div>
+    <section id="section-dock" class="section-dock" hidden>
+      <div class="dock-head">
+        <span class="hud-kicker">Cross-section</span>
+        <span id="section-note" class="section-note">Set A and B, then draw.</span>
       </div>
+      <canvas id="section-canvas"></canvas>
+    </section>
+  </div>
+
+  <aside id="inspector" class="inspector" hidden>
+    <section class="inspector-section">
+      <h2>Result</h2>
       <div id="metrics" class="metrics"></div>
-      <div id="downloads" class="downloads"></div>
-      <button id="download-report" type="button" class="report-button">Download report</button>
-      <details class="quality-panel" open>
-        <summary>Quality &amp; rules</summary>
-        <div id="quality" class="quality"></div>
-      </details>
-      <details class="layers-panel">
-        <summary>Layers</summary>
-        <label class="inline-check"><input id="layer-surface" type="checkbox" checked> surface</label>
-        <label class="inline-check"><input id="layer-points" type="checkbox" checked> points</label>
-        <label class="inline-check"><input id="layer-contours" type="checkbox" checked> contours</label>
-        <label class="inline-check"><input id="layer-faults" type="checkbox" checked> faults</label>
-        <label class="inline-check"><input id="layer-axes" type="checkbox" checked> axes</label>
-        <label class="inline-check"><input id="layer-wireframe" type="checkbox"> wireframe</label>
-        <label class="inline-check"><input id="clip-enabled" type="checkbox"> clip X</label>
-        <input id="clip-position" type="range" min="0" max="1000" value="700" step="1">
-        <output id="clip-value" class="clip-value">off</output>
-      </details>
-      <details class="section-panel">
-        <summary>Cross-section</summary>
-        <div class="section-form">
-          <label>A x<input id="sec-x0" type="number" step="any"></label>
-          <label>A y<input id="sec-y0" type="number" step="any"></label>
-          <label>B x<input id="sec-x1" type="number" step="any"></label>
-          <label>B y<input id="sec-y1" type="number" step="any"></label>
-          <button id="draw-section" type="button" class="ghost">Draw section</button>
-          <p class="hint">Drag A/B handles or the whole line on the map.</p>
-        </div>
-        <canvas id="section-canvas"></canvas>
-        <div id="section-note" class="section-note">Set A and B, then draw.</div>
-      </details>
       <div class="legend"><span id="zmin">–</span><div id="z-ramp" class="ramp"></div><span id="zmax">–</span></div>
     </section>
-  </section>
+    <details class="quality-panel" open>
+      <summary>Quality &amp; rules</summary>
+      <div id="quality" class="quality"></div>
+    </details>
+    <details class="section-panel" open>
+      <summary>Cross-section A/B</summary>
+      <div class="section-form">
+        <label>A x<input id="sec-x0" type="number" step="any"></label>
+        <label>A y<input id="sec-y0" type="number" step="any"></label>
+        <label>B x<input id="sec-x1" type="number" step="any"></label>
+        <label>B y<input id="sec-y1" type="number" step="any"></label>
+        <button id="draw-section" type="button" class="ghost">Draw section</button>
+        <p class="hint">Drag A/B handles or the whole line on the map.</p>
+      </div>
+    </details>
+  </aside>
 </main>
 <script type="module" src="/static/app.js"></script>
 </body>

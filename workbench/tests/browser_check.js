@@ -76,7 +76,9 @@ const fs = require('fs');
   }
   await page.waitForTimeout(800);
   await page.screenshot({ path: '/tmp/studio-result.png', fullPage: true });
-  await page.click('.section-panel summary');
+  if (!(await page.locator('.section-panel').evaluate((node) => node.open))) {
+    await page.click('.section-panel summary');
+  }
   await page.click('#draw-section');
   await page.waitForFunction(() => document.querySelector('#section-note').textContent.includes('samples'));
   await page.screenshot({ path: '/tmp/studio-section.png', fullPage: true });

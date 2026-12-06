@@ -159,6 +159,12 @@ Testing
    * - ``python3 src/pysurfit/tests/test_threadlocal_state.py``
      - two real solves in two threads give the solo hashes, overlap in time,
        and keep their DEMs; a task released by one thread is safe in another
+   * - ``python3 src/pysurfit/tests/test_realworld.py``
+     - the eight realworld corpora run as live Python traces in temporary
+       directories; no Tcl, no fixed golden hashes, numeric output is checked
+   * - ``python3 src/pysurfit/tests/test_stress_sessions.py``
+     - four Sessions solve repeatedly in a four-thread pool, keep distinct
+       results, can be closed independently, and leave no worker state behind
    * - ``python3 src/pysurfit/tests/test_weights.py``
      - per-point weights change the cell average; a zero weight drops a point
        and a short vector is rejected
@@ -193,11 +199,19 @@ Continuous integration
 ----------------------
 
 ``ci/check.sh`` builds from scratch in ``build-ci`` and runs every check: the
-Python test suite, the golden traces, the Python examples, the physics and
-invariance checks, two tasks in one process, the viewer, the documentation (the
-two trees against each other and a warning-free Sphinx build of each, when
-Sphinx is installed), and a wheel that installs into an isolated directory and
-solves there without ``LD_LIBRARY_PATH``.  It needs no Tcl or SWIG.
+Python test suite, the golden traces, the eight live realworld Python corpora,
+the Python examples, the physics and invariance checks, the multi-Session
+stress test, the viewer, the documentation (the two trees against each other and
+a warning-free Sphinx build of each, when Sphinx is installed), and a wheel that
+installs into an isolated directory and solves there without
+``LD_LIBRARY_PATH``.  It needs no Tcl or SWIG.
+
+The separate ``ci/check-sanitizers.sh`` builds ``build-asan`` with
+AddressSanitizer and UndefinedBehaviorSanitizer and runs the golden traces, the
+Session state tests and the stress test under those runtimes.  Any sanitizer
+report fails the gate.  TSan is not part of CI: the system Python is not
+instrumented, and on current kernels it needs a separate build with ASLR
+disabled (``setarch -R``); it is a manual diagnostic, not a stable gate.
 
 GitHub Actions calls exactly this script, so what runs on a push is what you can
 run locally. Windows and MSVC are not covered.

@@ -49,6 +49,14 @@ const fs = require('fs');
   await page.uncheck('#layer-wireframe');
   await page.uncheck('#layer-axes');
   await page.check('#layer-axes');
+  await page.check('#clip-enabled');
+  await page.locator('#clip-position').evaluate((node) => {
+    node.value = '500';
+    node.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  if (!(await page.textContent('#clip-value')).startsWith('x ≤')) {
+    throw new Error('clip plane did not activate');
+  }
   const snapshotPromise = page.waitForEvent('download');
   await page.click('#snapshot');
   const snapshot = await snapshotPromise;
@@ -96,6 +104,9 @@ const fs = require('fs');
   }
   if ((await page.textContent('#view-projection')) !== 'Persp') {
     throw new Error('project did not restore orthographic camera');
+  }
+  if (!(await page.isChecked('#clip-enabled'))) {
+    throw new Error('project did not restore the clip plane');
   }
   await page.screenshot({ path: '/tmp/studio-loaded.png', fullPage: true });
 

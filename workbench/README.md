@@ -51,6 +51,10 @@ and layer state are saved with the project and restored when it is opened.
 The axes use the source coordinate units. There is no CRS or north arrow in the
 engine, so the view does not invent an orientation or scale.
 
+The `Layers` panel also has a `clip X` control: it clips the surface with a real
+vertical clipping plane and draws a translucent plane at the cut. The cut is a
+visual aid and is independent of the A/B 2D cross-section.
+
 ## Surface color
 
 The 3D surface uses a viridis palette with sRGB output, no tone mapping and an

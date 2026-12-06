@@ -167,6 +167,8 @@ summary { cursor: pointer; }
 .layers-panel summary { color: var(--ink); cursor: pointer; font-weight: 600; }
 .layers-panel label { display: block; margin: 5px 0 0; color: var(--muted); }
 .layers-panel input { width: auto; margin: 0 4px 0 0; padding: 0; }
+.layers-panel input[type="range"] { display: block; width: 100%; margin: 7px 0 2px; padding: 0; accent-color: var(--accent); }
+.clip-value { display: block; color: var(--muted); font-size: 10px; }
 .section-panel summary { color: var(--ink); cursor: pointer; font-weight: 600; }
 .section-form { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 7px; }
 .section-form label { margin: 0; font-size: 10px; }

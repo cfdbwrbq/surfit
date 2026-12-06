@@ -927,6 +927,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NoToneMapping;
+renderer.localClippingEnabled = true;
 renderer.setSize(1, 1);
 sceneRoot.appendChild(renderer.domElement);
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -937,6 +938,9 @@ controls.dampingFactor = 0.08;
 // the colorbar mapping.
 const group = new THREE.Group();
 scene.add(group);
+const clipPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
+let clipMesh = null;
+let clipBounds = null;
 let exaggeration = 1;
 
 function autoExaggeration(mesh) {
@@ -1049,10 +1053,12 @@ function addSurface(mesh) {
     colors.push(color.r, color.g, color.b);
   }
   geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-  const surface = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
+  const surfaceMaterial = new THREE.MeshBasicMaterial({
     vertexColors: true,
     side: THREE.FrontSide,
-  }));
+  });
+  if ($("clip-enabled").checked) surfaceMaterial.clippingPlanes = [clipPlane];
+  const surface = new THREE.Mesh(geometry, surfaceMaterial);
   surface.name = "surface";
   group.add(surface);
 }
@@ -1181,6 +1187,7 @@ function applyLayers() {
   }
   const surface = group.getObjectByName("surface");
   if (surface?.material) surface.material.wireframe = $("layer-wireframe").checked;
+  applyClip();
 }
 
 function layerState() {
@@ -1191,6 +1198,8 @@ function layerState() {
     faults: $("layer-faults").checked,
     axes: $("layer-axes").checked,
     wireframe: $("layer-wireframe").checked,
+    clip_enabled: $("clip-enabled").checked,
+    clip_position: Number($("clip-position").value),
   };
 }
 
@@ -1200,6 +1209,8 @@ function applyLayerState(state) {
     const input = $("layer-" + name);
     if (input) input.checked = Boolean(state[name]);
   }
+  if (state.clip_enabled !== undefined) $("clip-enabled").checked = Boolean(state.clip_enabled);
+  if (Number.isFinite(Number(state.clip_position))) $("clip-position").value = Number(state.clip_position);
   applyLayers();
 }
 
@@ -1213,7 +1224,67 @@ function downloadSnapshot() {
   link.click();
 }
 
+function buildClipPlane(mesh) {
+  if (clipMesh) {
+    group.remove(clipMesh);
+    clipMesh.geometry?.dispose?.();
+    clipMesh.material?.dispose?.();
+    clipMesh = null;
+  }
+  clipBounds = null;
+  if (!mesh.extent || !mesh.shape) return;
+  const extent = mesh.extent;
+  const x0 = Number(extent.min_x);
+  const stepX = Number(extent.step_x) || 1;
+  const stepY = Number(extent.step_y) || 1;
+  const y0 = Number(extent.min_y);
+  const x1 = Number.isFinite(Number(extent.max_x)) ? Number(extent.max_x)
+    : x0 + Math.max(0, Number(mesh.shape[1]) - 1) * stepX;
+  const y1 = Number.isFinite(Number(extent.max_y)) ? Number(extent.max_y)
+    : y0 + Math.max(0, Number(mesh.shape[0]) - 1) * stepY;
+  const z0 = Number(mesh.zmin);
+  const z1 = Number(mesh.zmax);
+  clipBounds = { x0, x1, y0, y1, z0, z1 };
+  const geometry = new THREE.PlaneGeometry(Math.max(y1 - y0, 1e-6), Math.max(z1 - z0, 1e-6));
+  const material = new THREE.MeshBasicMaterial({
+    color: 0xe0a45c,
+    transparent: true,
+    opacity: 0.12,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+  clipMesh = new THREE.Mesh(geometry, material);
+  clipMesh.name = "clip-plane";
+  clipMesh.rotation.y = Math.PI / 2;
+  clipMesh.position.set(x0, (z0 + z1) / 2, -(y0 + y1) / 2);
+  group.add(clipMesh);
+  applyClip();
+}
+
+function applyClip() {
+  const enabled = $("clip-enabled").checked && Boolean(clipBounds);
+  if (clipBounds) {
+    const ratio = Math.max(0, Math.min(1, Number($("clip-position").value) / 1000));
+    const x = clipBounds.x0 + (clipBounds.x1 - clipBounds.x0) * ratio;
+    clipPlane.constant = x;
+    if (clipMesh) {
+      clipMesh.visible = enabled;
+      clipMesh.position.x = x;
+    }
+    $("clip-value").textContent = enabled ? `x ≤ ${x.toFixed(2)}` : "off";
+  } else {
+    $("clip-value").textContent = "off";
+  }
+  const surface = group.getObjectByName("surface");
+  if (surface?.material) {
+    surface.material.clippingPlanes = enabled ? [clipPlane] : [];
+    surface.material.needsUpdate = true;
+  }
+}
+
 function clearGroup() {
+  clipMesh = null;
+  clipBounds = null;
   while (group.children.length) {
     const child = group.children.pop();
     child.geometry?.dispose?.();
@@ -1856,6 +1927,7 @@ function renderResult(data, mesh) {
   clearGroup();
   addSurface(mesh);
   addAxes(mesh);
+  buildClipPlane(mesh);
   addPoints(mesh.points, mesh.zmin, mesh.zmax);
   addContours(mesh.contours || []);
   attachFaultsToSurface(mesh);
@@ -2287,6 +2359,8 @@ $("snapshot").addEventListener("click", downloadSnapshot);
 for (const name of ["surface", "points", "contours", "faults", "axes", "wireframe"]) {
   $("layer-" + name).addEventListener("change", applyLayers);
 }
+$("clip-enabled").addEventListener("change", applyClip);
+$("clip-position").addEventListener("input", applyClip);
 
 renderer.setAnimationLoop(() => {
   controls.update();

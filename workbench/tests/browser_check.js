@@ -47,6 +47,8 @@ const fs = require('fs');
   await page.check('#layer-wireframe');
   await page.check('#layer-contours');
   await page.uncheck('#layer-wireframe');
+  await page.uncheck('#layer-axes');
+  await page.check('#layer-axes');
   const snapshotPromise = page.waitForEvent('download');
   await page.click('#snapshot');
   const snapshot = await snapshotPromise;

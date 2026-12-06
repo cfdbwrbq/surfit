@@ -39,8 +39,11 @@ Open <http://127.0.0.1:8000>.  Example inputs are in `examples/`.
 
 The result toolbar has `Iso`, `Top`, `Fit`, an orthographic/perspective
 toggle, and a `PNG` snapshot. The `Layers` panel toggles the surface, points,
-contours, faults and wireframe. Camera mode, position, target and layer state
-are saved with the project and restored when it is opened.
+contours, faults, the X/Y/Z triad and wireframe. Camera mode, position, target
+and layer state are saved with the project and restored when it is opened.
+
+The axes use the source coordinate units. There is no CRS or north arrow in the
+engine, so the view does not invent an orientation or scale.
 
 ## Surface color
 

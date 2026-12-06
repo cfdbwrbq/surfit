@@ -1057,6 +1057,61 @@ function addSurface(mesh) {
   group.add(surface);
 }
 
+function axisLabel(text, color) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 128;
+  canvas.height = 64;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.font = "bold 48px Avenir Next, Segoe UI, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = color;
+  ctx.fillText(text, 64, 34);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
+  return new THREE.Sprite(material);
+}
+
+function addAxes(mesh) {
+  const extent = mesh.extent;
+  if (!extent) return;
+  const x0 = Number(extent.min_x);
+  const y0 = Number(extent.min_y);
+  const stepX = Number(extent.step_x) || 1;
+  const stepY = Number(extent.step_y) || 1;
+  const x1 = Number.isFinite(Number(extent.max_x)) ? Number(extent.max_x)
+    : x0 + Math.max(0, Number(mesh.shape?.[1] || 1) - 1) * stepX;
+  const y1 = Number.isFinite(Number(extent.max_y)) ? Number(extent.max_y)
+    : y0 + Math.max(0, Number(mesh.shape?.[0] || 1) - 1) * stepY;
+  const z0 = Number(mesh.zmin);
+  const z1 = Number(mesh.zmax);
+  const span = Math.max(x1 - x0, y1 - y0, z1 - z0, 1e-3);
+  const length = span * 0.18;
+  // Keep the triad at the top-back-left corner: it stays visible above the
+  // relief instead of being clipped at the bottom of the viewport.
+  const origin = new THREE.Vector3(x0, z1, -y1);
+  const axes = [
+    ["X", new THREE.Vector3(x0 + length, z1, -y1), 0xb23a2a],
+    ["Y", new THREE.Vector3(x0, z1, -y1 - length), 0x2f7d55],
+    ["Z", new THREE.Vector3(x0, z1 + length, -y1), 0x2d5f9a],
+  ];
+  const groupAxes = new THREE.Group();
+  groupAxes.name = "axes";
+  for (const [name, end, color] of axes) {
+    const geometry = new THREE.BufferGeometry().setFromPoints([origin, end]);
+    const line = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color }));
+    line.name = "axis-" + name;
+    groupAxes.add(line);
+    const label = axisLabel(name, "#132733");
+    label.position.copy(end).add(new THREE.Vector3(0, span * 0.025, 0));
+    label.scale.set(span * 0.09, span * 0.045, 1);
+    groupAxes.add(label);
+  }
+  group.add(groupAxes);
+}
+
 function addPoints(points, zmin, zmax) {
   const positions = [], colors = [];
   for (const [x, y, z] of points) {
@@ -1120,7 +1175,7 @@ function layerVisible(name) {
 
 function applyLayers() {
   for (const child of group.children) {
-    if (["surface", "points", "contours", "faults"].includes(child.name)) {
+    if (["surface", "points", "contours", "faults", "axes"].includes(child.name)) {
       child.visible = layerVisible(child.name);
     }
   }
@@ -1134,13 +1189,14 @@ function layerState() {
     points: $("layer-points").checked,
     contours: $("layer-contours").checked,
     faults: $("layer-faults").checked,
+    axes: $("layer-axes").checked,
     wireframe: $("layer-wireframe").checked,
   };
 }
 
 function applyLayerState(state) {
   if (!state) return;
-  for (const name of ["surface", "points", "contours", "faults", "wireframe"]) {
+  for (const name of ["surface", "points", "contours", "faults", "axes", "wireframe"]) {
     const input = $("layer-" + name);
     if (input) input.checked = Boolean(state[name]);
   }
@@ -1172,10 +1228,10 @@ function fitView() {
   const size = Math.max(box.getSize(new THREE.Vector3()).length(), 1e-4);
   controls.target.copy(center);
   camera.position.copy(center).add(
-    new THREE.Vector3(1.1, 0.7, 1.3).normalize().multiplyScalar(size * 1.2));
+    new THREE.Vector3(1.1, 0.7, 1.3).normalize().multiplyScalar(size * 1.38));
   camera.near = Math.max(size * 1e-5, 1e-4);
   camera.far = Math.max(size * 20, 1000);
-  if (camera.isOrthographicCamera) setOrthoHeight(size * 1.3);
+  if (camera.isOrthographicCamera) setOrthoHeight(size * 1.5);
   else {
     camera.aspect = (sceneRoot.clientWidth || 1) / (sceneRoot.clientHeight || 1);
     camera.updateProjectionMatrix();
@@ -1230,11 +1286,11 @@ function setViewPreset(kind) {
     camera.position.copy(center).add(new THREE.Vector3(0, size * 1.5, 0));
   } else {
     camera.position.copy(center).add(
-      new THREE.Vector3(1.1, 0.7, 1.3).normalize().multiplyScalar(size * 1.2));
+      new THREE.Vector3(1.1, 0.7, 1.3).normalize().multiplyScalar(size * 1.38));
   }
   camera.near = Math.max(size * 1e-5, 1e-4);
   camera.far = Math.max(size * 20, 1000);
-  if (camera.isOrthographicCamera) setOrthoHeight(size * 1.3);
+  if (camera.isOrthographicCamera) setOrthoHeight(size * 1.5);
   else {
     camera.aspect = (sceneRoot.clientWidth || 1) / (sceneRoot.clientHeight || 1);
     camera.updateProjectionMatrix();
@@ -1799,6 +1855,7 @@ function renderResult(data, mesh) {
   setMetrics(data);
   clearGroup();
   addSurface(mesh);
+  addAxes(mesh);
   addPoints(mesh.points, mesh.zmin, mesh.zmax);
   addContours(mesh.contours || []);
   attachFaultsToSurface(mesh);
@@ -2227,7 +2284,7 @@ $("view-projection").addEventListener("click", () => {
   setProjection(camera.isOrthographicCamera ? "perspective" : "orthographic");
 });
 $("snapshot").addEventListener("click", downloadSnapshot);
-for (const name of ["surface", "points", "contours", "faults", "wireframe"]) {
+for (const name of ["surface", "points", "contours", "faults", "axes", "wireframe"]) {
   $("layer-" + name).addEventListener("change", applyLayers);
 }
 

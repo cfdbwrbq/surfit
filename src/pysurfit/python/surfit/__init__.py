@@ -29,12 +29,19 @@ import re
 import sys
 import threading
 import time
+from importlib.metadata import PackageNotFoundError, version as _package_version
 from typing import Any
 
 import numpy as np
 
 from surfit import _surfit as _core  # type: ignore[attr-defined]
 from surfit._viewer import render_html, save_viewer, viewer
+
+try:
+    __version__ = _package_version("surfit")
+except PackageNotFoundError:
+    # A source-tree checkout has no installed distribution metadata.
+    __version__ = "unknown"
 
 #: Undefined grid nodes carry FLT_MAX, the core's `undef_value`.
 UNDEF_VALUE = float(np.finfo(np.float32).max)

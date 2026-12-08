@@ -40,6 +40,8 @@ def main():
     missing = [name for name in MODULE_NAMES if not hasattr(surfit, name)]
     if missing:
         raise AssertionError("missing module-level API names: %r" % (missing,))
+    if not isinstance(surfit.__version__, str) or not surfit.__version__:
+        raise AssertionError("surfit.__version__ is not a non-empty string")
 
     task = surfit.Session(map_name="public-api")
     try:

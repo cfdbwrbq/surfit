@@ -147,3 +147,7 @@ disallow_untyped_defs = true
 [mypy-surfit.vcycle]
 check_untyped_defs = true
 disallow_untyped_defs = true
+
+[mypy-surfit.diagnostics]
+check_untyped_defs = true
+disallow_untyped_defs = true

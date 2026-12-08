@@ -12,6 +12,8 @@ cell-constant, so the prediction is the cell value, not a bilinear
 interpolation.
 """
 
+from typing import Any
+
 import numpy as np
 
 from surfit import _surfit as _core  # type: ignore[attr-defined]
@@ -20,11 +22,11 @@ from surfit.provenance import build_provenance
 _UNDEF = float(np.finfo(np.float32).max)
 
 
-def _defined(values):
+def _defined(values: Any) -> Any:
     return ~np.isclose(values, _UNDEF, rtol=1e-6)
 
 
-def _extent(extent):
+def _extent(extent: Any) -> Any:
     """Accept the dict from ``surf_extent`` with the fields we need."""
     required = ("min_x", "min_y", "step_x", "step_y", "count_x", "count_y")
     missing = [name for name in required if name not in extent]
@@ -33,7 +35,8 @@ def _extent(extent):
     return extent
 
 
-def point_residuals(values, extent, x, y, z, weights=None):
+def point_residuals(values: Any, extent: Any, x: Any, y: Any, z: Any,
+                    weights: Any = None) -> dict[str, Any]:
     """Residuals of sample points against a cell-constant surface.
 
     ``values`` is a ``(count_y, count_x)`` array; ``extent`` is the dict
@@ -98,7 +101,8 @@ def point_residuals(values, extent, x, y, z, weights=None):
     }
 
 
-def cell_attributes(values, extent, x, y, weights=None):
+def cell_attributes(values: Any, extent: Any, x: Any, y: Any,
+                    weights: Any = None) -> dict[str, Any]:
     """Per-node data support for a solved grid.
 
     Returns arrays on the grid shape: ``count`` (samples in the cell),
@@ -167,7 +171,9 @@ DIAGNOSTIC_CODES = {
 }
 
 
-def diagnostic_points(values, extent, x, y, z, weights=None, threshold=3.5):
+def diagnostic_points(values: Any, extent: Any, x: Any, y: Any, z: Any,
+                      weights: Any = None,
+                      threshold: float = 3.5) -> dict[str, Any]:
     """Return point records with a typed diagnostic code.
 
     Every input point gets ``code``: 0 used, 1 outlier, 2 undefined cell,
@@ -227,11 +233,11 @@ def diagnostic_points(values, extent, x, y, z, weights=None, threshold=3.5):
     }
 
 
-def _json_number(value):
+def _json_number(value: Any) -> Any:
     return None if not np.isfinite(value) else float(value)
 
 
-def diagnostics_to_geojson(document):
+def diagnostics_to_geojson(document: Any) -> dict[str, Any]:
     """Convert :func:`diagnostic_points` output to a GeoJSON FeatureCollection."""
     features = []
     for index in range(document["x"].size):
@@ -256,7 +262,8 @@ def diagnostics_to_geojson(document):
     return {"type": "FeatureCollection", "features": features}
 
 
-def outlier_mask(values, extent, x, y, z, weights=None, threshold=3.5):
+def outlier_mask(values: Any, extent: Any, x: Any, y: Any, z: Any,
+                 weights: Any = None, threshold: float = 3.5) -> Any:
     """Flags points whose residual is far from the residual median.
 
     Uses the median absolute deviation (MAD), scaled to sigma.  A point is
@@ -280,7 +287,8 @@ def outlier_mask(values, extent, x, y, z, weights=None, threshold=3.5):
     return flags, stats
 
 
-def _session_outliers(task, x, y, z, weights, surface, threshold):
+def _session_outliers(task: Any, x: Any, y: Any, z: Any, weights: Any,
+                      surface: Any, threshold: Any) -> Any:
     position = _position(task, surface)
     if position < 0:
         raise KeyError("no surface matches %r" % (surface,))
@@ -288,7 +296,8 @@ def _session_outliers(task, x, y, z, weights, surface, threshold):
                         x, y, z, weights, threshold)
 
 
-def robust_weights(residuals, scale=None, loss="huber", tuning=None):
+def robust_weights(residuals: Any, scale: Any = None, loss: str = "huber",
+                   tuning: Any = None) -> Any:
     """Return IRLS weights for a robust loss.
 
     ``loss="huber"`` uses the Huber weight and ``"tukey"`` the Tukey biweight.
@@ -322,7 +331,7 @@ def robust_weights(residuals, scale=None, loss="huber", tuning=None):
     raise ValueError("unknown robust loss %r" % (loss,))
 
 
-def ensemble(fields):
+def ensemble(fields: Any) -> dict[str, Any]:
     """Mean, spread and percentiles of several surface arrays.
 
     Each field is a ``(count_y, count_x)`` array.  Undefined nodes are ignored
@@ -348,8 +357,10 @@ def ensemble(fields):
     }
 
 
-def bootstrap_uncertainty(build, count, replicates=100, seed=0, blocks=None,
-                          block_size=None, x=None, y=None, n_jobs=1):
+def bootstrap_uncertainty(build: Any, count: int, replicates: int = 100,
+                          seed: Any = 0, blocks: Any = None,
+                          block_size: Any = None, x: Any = None, y: Any = None,
+                          n_jobs: int = 1) -> dict[str, Any]:
     """Resample point indices and collect the resulting surfaces.
 
     ``build(sample)`` must return a solved task or a surface array.  By default
@@ -394,7 +405,7 @@ def bootstrap_uncertainty(build, count, replicates=100, seed=0, blocks=None,
             selected = rng.integers(0, len(groups), len(groups))
             samples.append(np.concatenate([groups[index] for index in selected]))
 
-    def run_sample(sample):
+    def run_sample(sample: Any) -> Any:
         result = build(sample)
         if hasattr(result, "values"):
             result = result.values()
@@ -412,8 +423,9 @@ def bootstrap_uncertainty(build, count, replicates=100, seed=0, blocks=None,
     return result
 
 
-def robust_solve(build, x, y, z, weights=None, loss="huber", iterations=4,
-                  scale=None):
+def robust_solve(build: Any, x: Any, y: Any, z: Any, weights: Any = None,
+                 loss: str = "huber", iterations: int = 4,
+                 scale: Any = None) -> dict[str, Any]:
     """Run IRLS around a task builder.
 
     ``build(weights)`` must create and solve a task with those point weights.
@@ -456,13 +468,14 @@ def robust_solve(build, x, y, z, weights=None, loss="huber", iterations=4,
             "iterations": iterations}
 
 
-def _position(task, surface):
+def _position(task: Any, surface: Any) -> int:
     if surface is None:
         return _core.surf_count() - 1
     return task.surf_index(surface)
 
 
-def _session_residuals(task, x, y, z, weights, surface):
+def _session_residuals(task: Any, x: Any, y: Any, z: Any, weights: Any,
+                       surface: Any) -> dict[str, Any]:
     position = _position(task, surface)
     if position < 0:
         raise KeyError("no surface matches %r" % (surface,))
@@ -470,8 +483,9 @@ def _session_residuals(task, x, y, z, weights, surface):
     extent = _core.surf_extent(position)
     return point_residuals(values, extent, x, y, z, weights)
 
-def quality_report(task, x, y, z, weights=None, surface=None, threshold=3.5,
-                   sources=None):
+def quality_report(task: Any, x: Any, y: Any, z: Any, weights: Any = None,
+                   surface: Any = None, threshold: float = 3.5,
+                   sources: Any = None) -> dict[str, Any]:
     """Build a JSON-ready quality report for a solved surface.
 
     The report is deliberately a summary, not the full covariance: grid
@@ -531,7 +545,7 @@ def quality_report(task, x, y, z, weights=None, surface=None, threshold=3.5,
     }
 
 
-def conformal_quantile(residuals, level=0.9):
+def conformal_quantile(residuals: Any, level: float = 0.9) -> float:
     """Finite-sample quantile of absolute residuals for split conformal use.
 
     ``level`` is the desired coverage (0.9 -> the 90th percentile).  The
@@ -550,7 +564,8 @@ def conformal_quantile(residuals, level=0.9):
     return float(np.partition(np.abs(residuals), rank - 1)[rank - 1])
 
 
-def calibrated_interval(center, residuals, level=0.9, symmetric=True):
+def calibrated_interval(center: Any, residuals: Any, level: float = 0.9,
+                        symmetric: bool = True) -> dict[str, Any]:
     """Split-conformal interval around ``center``.
 
     ``center`` is a scalar or an array; ``residuals`` are held-out residuals
@@ -583,7 +598,7 @@ def calibrated_interval(center, residuals, level=0.9, symmetric=True):
     }
 
 
-def _signed_quantile(values, level):
+def _signed_quantile(values: Any, level: float) -> float:
     values = np.sort(np.asarray(values, dtype=float))
     count = values.size
     rank = int(np.ceil((count + 1) * level))
@@ -591,20 +606,23 @@ def _signed_quantile(values, level):
     return float(values[rank - 1])
 
 
-def group_conformal_quantiles(residuals, groups, level=0.9):
+def group_conformal_quantiles(residuals: Any, groups: Any,
+                              level: float = 0.9) -> dict[str, Any]:
     """Conformal absolute-residual quantiles per group plus the global one."""
     residuals = np.asarray(residuals, dtype=float).ravel()
     groups = np.asarray(groups).ravel()
     if residuals.size != groups.size:
         raise ValueError("groups must have one value per residual")
-    result = {"global": conformal_quantile(residuals, level), "groups": {}}
+    result: dict[str, Any] = {
+        "global": conformal_quantile(residuals, level), "groups": {}}
     for group in np.unique(groups):
         selected = residuals[groups == group]
         result["groups"][group] = conformal_quantile(selected, level)
     return result
 
 
-def interval_coverage(observed, lower, upper, weights=None):
+def interval_coverage(observed: Any, lower: Any, upper: Any,
+                      weights: Any = None) -> dict[str, Any]:
     """Empirical coverage and width of an interval.
 
     Returns ``n``, ``covered``, ``fraction``, ``mean_width`` and
@@ -642,7 +660,8 @@ def interval_coverage(observed, lower, upper, weights=None):
     }
 
 
-def coverage_by_group(observed, lower, upper, groups, weights=None):
+def coverage_by_group(observed: Any, lower: Any, upper: Any, groups: Any,
+                      weights: Any = None) -> list[dict[str, Any]]:
     """Per-group interval coverage, preserving group order."""
     groups = np.asarray(groups).ravel()
     if groups.size != np.asarray(observed).size:

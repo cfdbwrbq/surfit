@@ -212,7 +212,7 @@ artifact.
 
 ``ci/check-coverage.sh`` runs the same adapter under ``coverage`` with
 subprocess startup enabled and writes ``build-ci/coverage.xml``.  This is a
-baseline, not a threshold: the first full run reports **78%** line coverage of
+baseline, not a threshold: the baseline is around **78–79%** line coverage of
 the Python package.  The C++ core and the pybind11 extension are outside
 coverage's reach, so a coverage percentage must not be presented as whole-engine
 coverage.  CI installs coverage and publishes both reports.

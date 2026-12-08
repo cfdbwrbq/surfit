@@ -219,7 +219,7 @@ Pytest-адаптер
 
 ``ci/check-coverage.sh`` запускает тот же адаптер под ``coverage`` с
 включённым subprocess startup и пишет ``build-ci/coverage.xml``. Это baseline,
-а не порог: первый полный прогон даёт **78%** line coverage Python-пакета.
+а не порог: baseline — около **78–79%** line coverage Python-пакета.
 C++-ядро и pybind11-расширение coverage не видит, поэтому нельзя выдавать этот
 процент за покрытие всего движка. CI ставит coverage и публикует оба отчёта.
 

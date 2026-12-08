@@ -195,3 +195,13 @@ disallow_untyped_defs = true
 module = ["surfit"]
 check_untyped_defs = true
 disallow_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = ["surfit.variogram"]
+check_untyped_defs = true
+disallow_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = ["surfit.regression"]
+check_untyped_defs = true
+disallow_untyped_defs = true

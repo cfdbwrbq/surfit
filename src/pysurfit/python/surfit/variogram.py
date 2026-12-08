@@ -11,12 +11,14 @@ A direction selects pairs whose separation is within ``tolerance`` degrees of
 that line; an unoriented pair (angle + 180) is equivalent.
 """
 
+from typing import Any
+
 import numpy as np
 
 _MODELS = ("spherical", "exponential", "gaussian")
 
 
-def _pairs(x, y, z, max_lag):
+def _pairs(x: Any, y: Any, z: Any, max_lag: Any) -> Any:
     x = np.asarray(x, dtype=float).ravel()
     y = np.asarray(y, dtype=float).ravel()
     z = np.asarray(z, dtype=float).ravel()
@@ -41,7 +43,7 @@ def _pairs(x, y, z, max_lag):
             np.concatenate(dz))
 
 
-def _bin_edges(distances, bins, max_lag):
+def _bin_edges(distances: Any, bins: int, max_lag: Any) -> Any:
     if max_lag is None:
         max_lag = float(np.max(distances))
     if max_lag <= 0:
@@ -49,8 +51,10 @@ def _bin_edges(distances, bins, max_lag):
     return np.linspace(0.0, float(max_lag), int(bins) + 1), float(max_lag)
 
 
-def experimental_variogram(x, y, z, bins=20, max_lag=None, direction=None,
-                           tolerance=22.5, estimator="classical"):
+def experimental_variogram(x: Any, y: Any, z: Any, bins: int = 20,
+                           max_lag: Any = None, direction: Any = None,
+                           tolerance: float = 22.5,
+                           estimator: str = "classical") -> Any:
     """Experimental semivariogram with optional directional selection.
 
     ``estimator="classical"`` uses half the mean squared difference;
@@ -99,7 +103,7 @@ def experimental_variogram(x, y, z, bins=20, max_lag=None, direction=None,
     }
 
 
-def _correlation(model, lag, range_):
+def _correlation(model: Any, lag: Any, range_: Any) -> Any:
     ratio = np.asarray(lag, dtype=float) / max(float(range_), 1e-12)
     if model == "spherical":
         return np.where(ratio < 1.0,
@@ -109,7 +113,8 @@ def _correlation(model, lag, range_):
     return np.exp(-3.0 * ratio * ratio)
 
 
-def fit_variogram(lag, gamma, model="spherical", range_=None):
+def fit_variogram(lag: Any, gamma: Any, model: str = "spherical",
+                  range_: Any = None) -> Any:
     """Fit ``nugget + partial_sill * correlation(h)`` to a variogram.
 
     The range is searched on a grid; nugget and sill are non-negative least
@@ -161,8 +166,10 @@ def fit_variogram(lag, gamma, model="spherical", range_=None):
     }
 
 
-def anisotropy(x, y, z, angles=(0.0, 45.0, 90.0, 135.0), bins=12,
-               max_lag=None, tolerance=22.5, model="spherical", strict=False):
+def anisotropy(x: Any, y: Any, z: Any,
+               angles: Any = (0.0, 45.0, 90.0, 135.0), bins: int = 12,
+               max_lag: Any = None, tolerance: float = 22.5,
+               model: str = "spherical", strict: bool = False) -> Any:
     """Suggest an anisotropy angle and ratio from directional variograms.
 
     Returns ``angle`` (degrees), ``ratio`` (long range / short range) and a
@@ -205,8 +212,10 @@ def anisotropy(x, y, z, angles=(0.0, 45.0, 90.0, 135.0), bins=12,
     }
 
 
-def variogram_weights(x, y, z, model="spherical", bins=20, max_lag=None,
-                      direction=None, tolerance=22.5):
+def variogram_weights(x: Any, y: Any, z: Any, model: str = "spherical",
+                      bins: int = 20, max_lag: Any = None,
+                      direction: Any = None,
+                      tolerance: float = 22.5) -> Any:
     """Weights from fitted variogram redundancy, normalised to mean one.
 
     This is a declustering heuristic, not kriging: a point surrounded by highly

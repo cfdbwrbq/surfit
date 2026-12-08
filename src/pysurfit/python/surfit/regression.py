@@ -6,10 +6,12 @@ default model is ordinary least squares with an intercept, so the helper works
 without scikit-learn.
 """
 
+from typing import Any
+
 import numpy as np
 
 
-def _design(features, intercept):
+def _design(features: Any, intercept: bool) -> Any:
     features = np.asarray(features, dtype=float)
     if features.ndim != 2:
         raise ValueError("features must be a 2D array")
@@ -18,7 +20,8 @@ def _design(features, intercept):
     return features
 
 
-def regression_trend(features, values, model=None, intercept=True):
+def regression_trend(features: Any, values: Any, model: Any = None,
+                     intercept: bool = True) -> dict[str, Any]:
     """Fit a trend and return trend, residuals and fit statistics.
 
     ``model`` must implement ``fit`` and ``predict``; when omitted, ordinary
@@ -59,8 +62,9 @@ def regression_trend(features, values, model=None, intercept=True):
     }
 
 
-def add_regression_residuals(task, x, y, z, features, model=None,
-                             name="regression_residuals"):
+def add_regression_residuals(task: Any, x: Any, y: Any, z: Any,
+                             features: Any, model: Any = None,
+                             name: str = "regression_residuals") -> dict[str, Any]:
     """Fit a trend and register the residual points in a Session."""
     result = regression_trend(features, z, model=model)
     task.add_points(x, y, result["residuals"], name=name)

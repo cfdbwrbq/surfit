@@ -235,8 +235,9 @@ untyped-bodied modules are turned on one at a time as annotations are added;
 ``volumetrics.py``, ``ensemble.py``, ``geo.py``, ``recipe.py``,
 ``cross_validation.py``, ``resolution.py``, ``benchmark.py``, ``sampling.py``,
 ``mesh.py``, ``lcurve.py``, ``vcycle.py``, ``diagnostics.py``,
-``spatial_diagnostics.py``, ``geotiff.py``, ``tiled.py`` and ``stack.py`` have
-``check_untyped_defs`` and ``disallow_untyped_defs`` enabled.  The
+``spatial_diagnostics.py``, ``geotiff.py``, ``tiled.py``, ``stack.py``,
+``variogram.py`` and ``regression.py`` have ``check_untyped_defs`` and
+``disallow_untyped_defs`` enabled.  The
 ``__init__.py`` facade also has ``check_untyped_defs`` and
 ``disallow_untyped_defs``, with undefined-name and extension-attribute
 diagnostics disabled because the command surface is assembled dynamically;

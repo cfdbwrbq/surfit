@@ -232,9 +232,9 @@ imports and annotated definitions; ``check_untyped_defs`` is off because the
 package predates annotations and pybind11 supplies no typing information.  The
 untyped-bodied modules are turned on one at a time as annotations are added;
 ``crs.py``, ``provenance.py``, ``padding.py``, ``sections.py``,
-``volumetrics.py``, ``ensemble.py``, ``geo.py``, ``recipe.py`` and
-``cross_validation.py`` are the first modules with ``check_untyped_defs`` and
-``disallow_untyped_defs`` enabled.  Run it with
+``volumetrics.py``, ``ensemble.py``, ``geo.py``, ``recipe.py``,
+``cross_validation.py`` and ``resolution.py`` are the first modules with
+``check_untyped_defs`` and ``disallow_untyped_defs`` enabled.  Run it with
 ``mypy src/pysurfit/python/surfit``.
 
 GitHub Actions calls exactly this script, so what runs on a push is what you can

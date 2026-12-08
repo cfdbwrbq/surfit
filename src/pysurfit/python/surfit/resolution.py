@@ -6,10 +6,13 @@ of the grid is covered, what data spacing the grid claims to resolve, and
 whether the grid is finer than the samples can support.
 """
 
+from collections.abc import Mapping
+from typing import Any
+
 import numpy as np
 
 
-def _extent(extent):
+def _extent(extent: Mapping[str, Any]) -> Mapping[str, Any]:
     required = ("min_x", "max_x", "min_y", "max_y", "step_x", "step_y",
                 "count_x", "count_y")
     missing = [name for name in required if name not in extent]
@@ -18,7 +21,8 @@ def _extent(extent):
     return extent
 
 
-def resolution_report(extent, x=None, y=None, values=None):
+def resolution_report(extent: Any, x: Any = None, y: Any = None,
+                      values: Any = None) -> dict[str, Any]:
     """Return a JSON-ready support/resolution summary.
 
     ``nyquist`` is ``2 * max(step)``, the shortest feature the grid can carry.
@@ -32,7 +36,7 @@ def resolution_report(extent, x=None, y=None, values=None):
     step_y = float(extent["step_y"])
     count_x = int(extent["count_x"])
     count_y = int(extent["count_y"])
-    report = {
+    report: dict[str, Any] = {
         "step_x": step_x,
         "step_y": step_y,
         "count_x": count_x,
@@ -61,7 +65,8 @@ def resolution_report(extent, x=None, y=None, values=None):
     return report
 
 
-def psf_report(values, extent, center=None, threshold=0.5):
+def psf_report(values: Any, extent: Any, center: Any = None,
+              threshold: float = 0.5) -> dict[str, Any]:
     """Measure the width of an impulse response on a regular grid.
 
     ``values`` is the solved response to a single impulse (or any isolated
@@ -77,8 +82,10 @@ def psf_report(values, extent, center=None, threshold=0.5):
         raise ValueError("values shape does not match extent")
     amplitude = np.abs(values)
     if center is None:
-        row, column = np.unravel_index(int(np.nanargmax(amplitude)),
-                                       amplitude.shape)
+        row_index, column_index = np.unravel_index(
+            int(np.nanargmax(amplitude)), amplitude.shape)
+        row = int(row_index)
+        column = int(column_index)
     else:
         column = int(round((float(center[0]) - extent["min_x"])
                            / extent["step_x"]))
@@ -128,7 +135,8 @@ def psf_report(values, extent, center=None, threshold=0.5):
     }
 
 
-def estimate_psf(build, x0, y0, extent, threshold=0.5):
+def estimate_psf(build: Any, x0: Any, y0: Any, extent: Any,
+                 threshold: float = 0.5) -> dict[str, Any]:
     """Solve one impulse and measure its response.
 
     ``build(x0, y0)`` must return a solved task or an array of the same shape

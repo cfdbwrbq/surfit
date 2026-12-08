@@ -123,3 +123,7 @@ disallow_untyped_defs = true
 [mypy-surfit.cross_validation]
 check_untyped_defs = true
 disallow_untyped_defs = true
+
+[mypy-surfit.resolution]
+check_untyped_defs = true
+disallow_untyped_defs = true

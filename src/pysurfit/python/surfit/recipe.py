@@ -7,9 +7,10 @@ rule is still a normal Session call, so the recipe cannot bypass validation.
 
 import json
 import os
+from typing import Any, Optional
 
 
-def _load(path):
+def _load(path: str) -> Any:
     suffix = os.path.splitext(path)[1].lower()
     if suffix in (".yaml", ".yml"):
         try:
@@ -22,16 +23,18 @@ def _load(path):
         return json.load(stream)
 
 
-def _resolve(base, path):
+def _resolve(base: str, path: Optional[str]) -> Optional[str]:
     if path is None or os.path.isabs(path):
         return path
     return os.path.join(base, path)
 
 
-def _add_data(task, item, base):
+def _add_data(task: Any, item: Any, base: str) -> None:
     kind = item.get("kind")
     name = item.get("name")
     path = _resolve(base, item.get("path"))
+    if path is None:
+        raise ValueError("recipe data item needs a path")
     if kind == "points":
         task.read_points(path, name, **item.get("options", {}))
     elif kind == "curves":
@@ -51,7 +54,7 @@ def _add_data(task, item, base):
         raise ValueError("unknown recipe data kind %r" % (kind,))
 
 
-def run_recipe(recipe, base_dir=None):
+def run_recipe(recipe: Any, base_dir: Optional[str] = None) -> Any:
     """Execute a recipe mapping or a path to a JSON/YAML recipe."""
     from surfit import Session
 
@@ -95,7 +98,7 @@ def run_recipe(recipe, base_dir=None):
         raise
 
 
-def recipe_summary(recipe):
+def recipe_summary(recipe: Any) -> dict[str, Any]:
     """Small JSON-ready description without solving."""
     if isinstance(recipe, str):
         recipe = _load(recipe)

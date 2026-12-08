@@ -240,8 +240,9 @@ Mypy — намеренно поэтапный каркас. Цель — Python
 телами включаются по одному по мере добавления аннотаций; ``crs.py``, ``provenance.py``, ``padding.py``, ``sections.py``,
 ``volumetrics.py``, ``ensemble.py``, ``geo.py``, ``recipe.py``,
 ``cross_validation.py``, ``resolution.py``, ``benchmark.py``, ``sampling.py``,
-``mesh.py``, ``lcurve.py``, ``vcycle.py`` и ``diagnostics.py`` — первые модули
-с ``check_untyped_defs`` и ``disallow_untyped_defs``. Запуск:
+``mesh.py``, ``lcurve.py``, ``vcycle.py``, ``diagnostics.py`` и
+``spatial_diagnostics.py`` — первые модули с ``check_untyped_defs`` и
+``disallow_untyped_defs``. Запуск:
 ``mypy src/pysurfit/python/surfit``.
 
 GitHub Actions вызывает ровно этот скрипт, поэтому на push выполняется то же

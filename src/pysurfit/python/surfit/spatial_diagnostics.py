@@ -6,11 +6,13 @@ after a solve, complementing the global RMSE and cross-validation report.
 """
 
 import math
+from typing import Any
 
 import numpy as np
 
 
-def morans_i(values, mask=None, neighbors=4):
+def morans_i(values: Any, mask: Any = None,
+             neighbors: int = 4) -> dict[str, Any]:
     """Moran's I of a regular grid with rook (4-neighbour) weights.
 
     ``values`` is a (count_y, count_x) array; non-finite cells are skipped.
@@ -33,8 +35,8 @@ def morans_i(values, mask=None, neighbors=4):
         raise ValueError("Moran's I needs at least three valid cells")
     index = -np.ones(values.shape, dtype=np.int64)
     index[valid] = np.arange(count)
-    source = []
-    target = []
+    source: Any = []
+    target: Any = []
     for dy, dx in ((1, 0), (0, 1)):
         left = index[:values.shape[0] - dy,
                      :values.shape[1] - dx]
@@ -76,8 +78,9 @@ def morans_i(values, mask=None, neighbors=4):
     }
 
 
-def residual_variogram(x, y, residuals, bins=20, max_lag=None,
-                       estimator="classical"):
+def residual_variogram(x: Any, y: Any, residuals: Any, bins: int = 20,
+                       max_lag: Any = None,
+                       estimator: str = "classical") -> Any:
     """Experimental semivariogram of residuals at point locations."""
     from surfit.variogram import experimental_variogram
 
@@ -85,7 +88,8 @@ def residual_variogram(x, y, residuals, bins=20, max_lag=None,
         x, y, residuals, bins=bins, max_lag=max_lag, estimator=estimator)
 
 
-def distance_to_data(x, y, data_x, data_y, chunk=4096):
+def distance_to_data(x: Any, y: Any, data_x: Any, data_y: Any,
+                     chunk: int = 4096) -> Any:
     """Euclidean distance from each location to its nearest data point."""
     x = np.asarray(x, dtype=float).ravel()
     y = np.asarray(y, dtype=float).ravel()
@@ -106,7 +110,8 @@ def distance_to_data(x, y, data_x, data_y, chunk=4096):
     return result
 
 
-def error_by_distance(distance, residuals, bins=10, max_distance=None):
+def error_by_distance(distance: Any, residuals: Any, bins: int = 10,
+                      max_distance: Any = None) -> Any:
     """Bin residuals by distance to data and report error statistics."""
     distance = np.asarray(distance, dtype=float).ravel()
     residuals = np.asarray(residuals, dtype=float).ravel()
@@ -137,7 +142,7 @@ def error_by_distance(distance, residuals, bins=10, max_distance=None):
     return rows
 
 
-def error_by_group(residuals, groups):
+def error_by_group(residuals: Any, groups: Any) -> Any:
     """Residual bias/MAE/RMSE per group, preserving sorted group order."""
     residuals = np.asarray(residuals, dtype=float).ravel()
     groups = np.asarray(groups).ravel()

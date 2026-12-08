@@ -86,3 +86,8 @@ exclude = [
     "^src/pysurfit/tests",
     "^workbench",
 ]
+
+# First incrementally typed module: its public helpers are small and stable.
+[mypy-surfit.crs]
+check_untyped_defs = true
+disallow_untyped_defs = true

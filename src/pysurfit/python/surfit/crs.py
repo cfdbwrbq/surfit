@@ -7,10 +7,13 @@ whether to rebuild the grid.  ``pyproj`` is optional; importing this module is
 safe without it, and every function raises a clear ImportError when called.
 """
 
+from collections.abc import Mapping
+from typing import Any
+
 import numpy as np
 
 
-def _pyproj():
+def _pyproj() -> Any:
     try:
         import pyproj
     except ImportError as error:
@@ -20,12 +23,12 @@ def _pyproj():
     return pyproj
 
 
-def is_geographic_crs(crs):
+def is_geographic_crs(crs: Any) -> bool:
     """Whether ``crs`` is a geographic (degree) coordinate system."""
     return bool(_pyproj().CRS.from_user_input(crs).is_geographic)
 
 
-def require_projected(crs):
+def require_projected(crs: Any) -> Any:
     """Raise when ``crs`` is geographic; anisotropy in degrees is a trap."""
     if is_geographic_crs(crs):
         raise ValueError(
@@ -34,7 +37,7 @@ def require_projected(crs):
     return crs
 
 
-def to_crs(x, y, source, target):
+def to_crs(x: Any, y: Any, source: Any, target: Any) -> tuple[Any, Any]:
     """Transform arrays of points from ``source`` to ``target`` with pyproj."""
     pyproj = _pyproj()
     transformer = pyproj.Transformer.from_crs(
@@ -42,7 +45,8 @@ def to_crs(x, y, source, target):
     return transformer.transform(x, y)
 
 
-def transform_extent(extent, source, target, samples=32):
+def transform_extent(extent: Mapping[str, Any], source: Any, target: Any,
+                     samples: int = 32) -> dict[str, float]:
     """Bounds of a transformed extent without claiming a new regular grid.
 
     The four edges are sampled so a curved projected boundary is not reduced

@@ -236,6 +236,9 @@ python3 ci/selfcheck.py
 # Full gate: pytest adapter, realworld traces, examples, docs, wheel smoke test
 ci/check.sh
 
+# Performance baseline (report only, not a PR gate)
+ci/check-benchmark.sh
+
 # Pytest/JUnit report over the executable test scripts
 ci/check-pytest.sh
 

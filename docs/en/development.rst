@@ -237,6 +237,22 @@ trip ASan's ``__cxa_throw`` interceptor.  TSan is not part of CI: the system Pyt
 instrumented, and on current kernels it needs a separate build with ASLR
 disabled (``setarch -R``); it is a manual diagnostic, not a stable gate.
 
+Benchmarks
+----------
+
+``ci/benchmark.py`` measures grid construction, point loading, point/area
+solves and a four-fold cross-validation.  It runs in-process, takes medians,
+and records the commit, CPU, Python/numpy versions, thread count and input
+hash.  ``ci/check-benchmark.sh`` writes ``benchmark.json``; ``--baseline``
+prints report-only ratios.
+
+This is deliberately not a PR gate.  GitHub-hosted runner noise is larger than
+the changes worth blocking, so the benchmark runs in the scheduled
+``benchmark`` workflow (weekly and manual dispatch) and uploads the JSON as an
+artifact.  A hard threshold should only be considered after several stable
+runner-class baselines exist.  The C++ core is measured via its Python entry
+points; ASan builds are not used for timing.
+
 Python lint is a separate, fast job: Ruff with the narrow rule set
 ``E4,E7,E9,F,B`` from ``pyproject.toml``.  It checks the Python package and the
 documentation helpers; ``workbench``, ``examples/python`` and the test scripts

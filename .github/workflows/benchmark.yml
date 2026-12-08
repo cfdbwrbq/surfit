@@ -1,0 +1,50 @@
+name: benchmark
+
+on:
+  schedule:
+    - cron: "0 4 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: benchmark-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            libjpeg-dev libnetcdf-dev
+      - name: python packages
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy pybind11 scikit-build-core
+      - name: build
+        run: |
+          cmake -S src -B build-bench \
+            -DCMAKE_BUILD_TYPE=Release \
+            -Dpybind11_DIR="$(python -m pybind11 --cmakedir)"
+          cmake --build build-bench -j "$(nproc)"
+      - name: benchmark baseline
+        env:
+          SURFIT_BIN: ${{ github.workspace }}/build-bench/bin
+          BUILD_DIR: ${{ github.workspace }}/build-bench
+        run: ci/check-benchmark.sh --repeat 5
+      - name: upload benchmark
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-json
+          path: build-bench/benchmark.json
+          if-no-files-found: ignore

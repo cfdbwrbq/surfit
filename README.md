@@ -253,6 +253,11 @@ ruff check .
 mypy src/pysurfit/python/surfit
 ```
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the local build and the full gate.
+Release notes are in [CHANGELOG.md](CHANGELOG.md).
+
 ## License
 
 GNU General Public License, version 2. See [LICENSE](LICENSE),

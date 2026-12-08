@@ -7,12 +7,15 @@ available for residual diagnostics.  It is a preprocessing step, not a rule:
 the caller decides whether the reduced set is appropriate.
 """
 
+from typing import Any
+
 import numpy as np
 
 _METHODS = ("mean", "nearest", "idw", "min", "max")
 
 
-def _points(x, y, z, weights):
+def _points(x: Any, y: Any, z: Any,
+            weights: Any) -> tuple[Any, Any, Any, Any]:
     x = np.asarray(x, dtype=float).ravel()
     y = np.asarray(y, dtype=float).ravel()
     z = np.asarray(z, dtype=float).ravel()
@@ -27,11 +30,11 @@ def _points(x, y, z, weights):
     return x, y, z, weights
 
 
-def _block(block):
+def _block(block: Any) -> Any:
     if block is None:
         raise ValueError("decluster_points needs a block size")
     if np.isscalar(block):
-        size = float(block)
+        size = float(np.asarray(block, dtype=float).item())
         return size, size
     values = tuple(float(value) for value in block)
     if len(values) != 2 or min(values) <= 0:
@@ -39,7 +42,8 @@ def _block(block):
     return values
 
 
-def _representative(indices, x, y, z, weights, center, method):
+def _representative(indices: Any, x: Any, y: Any, z: Any, weights: Any,
+                    center: Any, method: str) -> Any:
     wx = weights[indices]
     total = float(wx.sum())
     if total <= 0:
@@ -65,7 +69,8 @@ def _representative(indices, x, y, z, weights, center, method):
             float(np.sum(weight * z[indices]) / weight_sum), total)
 
 
-def decluster_points(x, y, z, weights=None, method="mean", block=None):
+def decluster_points(x: Any, y: Any, z: Any, weights: Any = None,
+                     method: str = "mean", block: Any = None) -> dict[str, Any]:
     """Reduce each block to one representative point.
 
     ``method`` is ``"mean"`` (weighted centroid), ``"nearest"`` (closest to the
@@ -110,7 +115,8 @@ def decluster_points(x, y, z, weights=None, method="mean", block=None):
 decluster = decluster_points
 
 
-def _bounds_2d(x, y, bounds):
+def _bounds_2d(x: Any, y: Any,
+               bounds: Any) -> tuple[float, float, float, float]:
     if bounds is None:
         xmin, xmax = float(np.min(x)), float(np.max(x))
         ymin, ymax = float(np.min(y)), float(np.max(y))
@@ -129,7 +135,7 @@ def _bounds_2d(x, y, bounds):
     return xmin, xmax, ymin, ymax
 
 
-def _clip(polygon, a, b, c):
+def _clip(polygon: Any, a: float, b: float, c: float) -> Any:
     """Clip a convex polygon to ``a*x + b*y <= c`` (Sutherland-Hodgman)."""
     output = []
     eps = 1e-12
@@ -147,7 +153,7 @@ def _clip(polygon, a, b, c):
     return output
 
 
-def _area(polygon):
+def _area(polygon: Any) -> float:
     if len(polygon) < 3:
         return 0.0
     total = 0.0
@@ -157,7 +163,7 @@ def _area(polygon):
     return abs(total) / 2.0
 
 
-def _clip_rectangle(polygon, bounds):
+def _clip_rectangle(polygon: Any, bounds: Any) -> Any:
     xmin, xmax, ymin, ymax = bounds
     for a, b, c in ((-1.0, 0.0, -xmin), (1.0, 0.0, xmax),
                     (0.0, -1.0, -ymin), (0.0, 1.0, ymax)):
@@ -167,7 +173,7 @@ def _clip_rectangle(polygon, bounds):
     return polygon
 
 
-def _cell_area(point, points, index, bounds):
+def _cell_area(point: Any, points: Any, index: int, bounds: Any) -> float:
     polygon = _clip_rectangle(
         [(bounds[0], bounds[2]), (bounds[1], bounds[2]),
          (bounds[1], bounds[3]), (bounds[0], bounds[3])], bounds)
@@ -185,14 +191,14 @@ def _cell_area(point, points, index, bounds):
     return _area(polygon)
 
 
-def _areas_clip(points, bounds):
+def _areas_clip(points: Any, bounds: Any) -> Any:
     areas = np.zeros(points.shape[0], dtype=float)
     for index in range(points.shape[0]):
         areas[index] = _cell_area(points[index], points, index, bounds)
     return areas
 
 
-def _areas_scipy(points, bounds):
+def _areas_scipy(points: Any, bounds: Any) -> Any:
     try:
         from scipy.spatial import Voronoi, QhullError
     except ImportError:
@@ -212,7 +218,7 @@ def _areas_scipy(points, bounds):
     return areas
 
 
-def _weights_from_areas(areas, inverse, counts):
+def _weights_from_areas(areas: Any, inverse: Any, counts: Any) -> Any:
     if np.any(areas <= 0):
         raise ValueError("a Voronoi cell has zero area; check duplicates/bounds")
     raw = (1.0 / areas)[inverse] / counts[inverse]
@@ -221,7 +227,8 @@ def _weights_from_areas(areas, inverse, counts):
     return raw / raw.mean()
 
 
-def voronoi_weights(x, y, bounds=None, backend="auto"):
+def voronoi_weights(x: Any, y: Any, bounds: Any = None,
+                    backend: str = "auto") -> Any:
     """Polygonal declustering weights for 2D sample locations.
 
     The weight is proportional to the inverse area of the point's Voronoi cell

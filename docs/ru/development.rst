@@ -239,8 +239,8 @@ Mypy — намеренно поэтапный каркас. Цель — Python
 писался до аннотаций, а pybind11 не даёт типов. Модули с неаннотированными
 телами включаются по одному по мере добавления аннотаций; ``crs.py``, ``provenance.py``, ``padding.py``, ``sections.py``,
 ``volumetrics.py``, ``ensemble.py``, ``geo.py``, ``recipe.py``,
-``cross_validation.py``, ``resolution.py`` и ``benchmark.py`` — первые модули с
-``check_untyped_defs`` и ``disallow_untyped_defs``. Запуск:
+``cross_validation.py``, ``resolution.py``, ``benchmark.py`` и ``sampling.py`` —
+первые модули с ``check_untyped_defs`` и ``disallow_untyped_defs``. Запуск:
 ``mypy src/pysurfit/python/surfit``.
 
 GitHub Actions вызывает ровно этот скрипт, поэтому на push выполняется то же

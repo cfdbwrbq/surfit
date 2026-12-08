@@ -5,10 +5,12 @@ Point, LineString and Polygon coordinates into the native array constructors.
 CRS is checked, never silently reprojected.
 """
 
+from typing import Any
+
 import numpy as np
 
 
-def _check_crs(task, gdf):
+def _check_crs(task: Any, gdf: Any) -> None:
     source = getattr(gdf, "crs", None)
     target = getattr(task, "metadata", {}).get("crs")
     if source is not None and target is not None and str(source) != str(target):
@@ -17,10 +19,10 @@ def _check_crs(task, gdf):
             % (source, target))
 
 
-def _point_columns(gdf, z_column):
+def _point_columns(gdf: Any, z_column: Any) -> tuple[Any, Any, Any, Any]:
     x = []
     y = []
-    z = []
+    z: list[float] = []
     for geometry in gdf.geometry:
         if geometry is None or geometry.geom_type != "Point":
             raise ValueError("points_from_geodataframe needs Point geometries")
@@ -37,7 +39,7 @@ def _point_columns(gdf, z_column):
     return np.asarray(x), np.asarray(y), np.asarray(z), weights
 
 
-def _line_coordinates(geometry):
+def _line_coordinates(geometry: Any) -> Any:
     if geometry.geom_type == "LineString":
         coords = list(geometry.coords)
         return np.asarray([[point[0], point[1]] for point in coords])
@@ -47,7 +49,7 @@ def _line_coordinates(geometry):
     raise ValueError("curves need LineString or MultiLineString geometries")
 
 
-def _polygon_coordinates(geometry):
+def _polygon_coordinates(geometry: Any) -> Any:
     if geometry.geom_type == "Polygon":
         return np.asarray([[point[0], point[1]]
                            for point in geometry.exterior.coords])
@@ -57,8 +59,9 @@ def _polygon_coordinates(geometry):
     raise ValueError("areas need Polygon or MultiPolygon geometries")
 
 
-def add_geodataframe(task, gdf, kind="points", name="geo", z_column=None,
-                     weight_column=None):
+def add_geodataframe(task: Any, gdf: Any, kind: str = "points",
+                     name: str = "geo", z_column: Any = None,
+                     weight_column: Any = None) -> dict[str, Any]:
     """Add a GeoDataFrame to a Session without an intermediate file.
 
     ``kind`` is ``points``, ``curves`` or ``areas``.  For points, Z comes from

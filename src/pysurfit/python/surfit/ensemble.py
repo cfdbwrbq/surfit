@@ -5,16 +5,19 @@ across the *same* realization index, so differences and percentiles are
 coherent; this is not the same as combining per-cell interval bounds.
 """
 
+from typing import Any
+
 import numpy as np
 
 
 class SurfaceEnsemble:
     """A set of coherent named surfaces."""
 
-    def __init__(self, realizations, extent=None, name=None):
+    def __init__(self, realizations: Any, extent: Any = None,
+                 name: Any = None) -> None:
         if not realizations:
             raise ValueError("at least one realization is required")
-        layers = {}
+        layers: dict[str, list[Any]] = {}
         for realization in realizations:
             if not isinstance(realization, dict):
                 raise TypeError("each realization must be a name -> array mapping")
@@ -29,7 +32,7 @@ class SurfaceEnsemble:
         self.name = name
 
     @classmethod
-    def from_stacks(cls, stacks):
+    def from_stacks(cls, stacks: Any) -> "SurfaceEnsemble":
         """Build an ensemble from solved SurfaceStacks with the same layers."""
         stacks = list(stacks)
         if not stacks:
@@ -44,7 +47,8 @@ class SurfaceEnsemble:
         return cls(realizations, extent=stacks[0].extent(), name=stacks[0]._name)
 
     @classmethod
-    def from_builders(cls, builders, workers=None, name=None):
+    def from_builders(cls, builders: Any, workers: Any = None,
+                      name: Any = None) -> "SurfaceEnsemble":
         """Build independent SurfaceStacks (optionally in threads)."""
         builders = list(builders)
         if not builders:
@@ -52,7 +56,7 @@ class SurfaceEnsemble:
         if workers is not None and workers < 1:
             raise ValueError("workers must be positive")
 
-        def run(builder):
+        def run(builder: Any) -> Any:
             return builder()
 
         if workers == 1 or (workers is None and len(builders) == 1):
@@ -67,17 +71,18 @@ class SurfaceEnsemble:
         return result
 
     @property
-    def size(self):
+    def size(self) -> int:
         return next(iter(self._layers.values())).shape[0]
 
     @property
-    def layers(self):
+    def layers(self) -> dict[str, Any]:
         return dict(self._layers)
 
-    def __getitem__(self, name):
+    def __getitem__(self, name: str) -> Any:
         return self._layers[name]
 
-    def _binary(self, other, operator, name=None):
+    def _binary(self, other: Any, operator: Any,
+                name: Any = None) -> "SurfaceEnsemble":
         if isinstance(other, SurfaceEnsemble):
             if set(self._layers) != set(other._layers):
                 raise ValueError("ensembles must have the same layers")
@@ -96,19 +101,19 @@ class SurfaceEnsemble:
              for i in range(self.size)],
             extent=self.extent, name=name or self.name)
 
-    def __add__(self, other):
+    def __add__(self, other: Any) -> "SurfaceEnsemble":
         return self._binary(other, np.add)
 
-    def __sub__(self, other):
+    def __sub__(self, other: Any) -> "SurfaceEnsemble":
         return self._binary(other, np.subtract)
 
-    def __mul__(self, other):
+    def __mul__(self, other: Any) -> "SurfaceEnsemble":
         return self._binary(other, np.multiply)
 
-    def __truediv__(self, other):
+    def __truediv__(self, other: Any) -> "SurfaceEnsemble":
         return self._binary(other, np.divide)
 
-    def percentiles(self, levels=(10, 50, 90)):
+    def percentiles(self, levels: Any = (10, 50, 90)) -> dict[str, Any]:
         """Per-layer percentile surfaces; keys are ``p10``/``p50``/``p90``."""
         levels = [float(level) for level in levels]
         if any(not 0.0 <= level <= 100.0 for level in levels):
@@ -120,13 +125,14 @@ class SurfaceEnsemble:
                 for key, values in self._layers.items()}
         return result
 
-    def mean(self):
+    def mean(self) -> dict[str, Any]:
         return {key: values.mean(axis=0) for key, values in self._layers.items()}
 
-    def std(self):
+    def std(self) -> dict[str, Any]:
         return {key: values.std(axis=0) for key, values in self._layers.items()}
 
-    def volume_between(self, lower, extent, mask=None):
+    def volume_between(self, lower: Any, extent: Any,
+                       mask: Any = None) -> dict[str, Any]:
         """Volume between this ensemble and a lower ensemble/scalar/level."""
         if self.extent is not None:
             extent = self.extent
@@ -150,7 +156,8 @@ class SurfaceEnsemble:
             volumes[name] = np.nansum(thickness, axis=(1, 2)) * area
         return volumes
 
-    def isochore(self, level, extent, above=True):
+    def isochore(self, level: Any, extent: Any,
+                 above: bool = True) -> dict[str, Any]:
         """Per-realization area and volume for values above/below a level."""
         area = float(extent["step_x"]) * float(extent["step_y"])
         result = {}

@@ -91,3 +91,7 @@ exclude = [
 [mypy-surfit.crs]
 check_untyped_defs = true
 disallow_untyped_defs = true
+
+[mypy-surfit.provenance]
+check_untyped_defs = true
+disallow_untyped_defs = true

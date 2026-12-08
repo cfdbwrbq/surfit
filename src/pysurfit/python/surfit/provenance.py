@@ -7,17 +7,20 @@ machine-readable subset a headless run can always produce.
 """
 
 import hashlib
+import os
 import platform
 import sys
 from datetime import datetime, timezone
 from importlib import metadata as _metadata
+from typing import Any, Union
 
 import numpy as np
 
 _CHUNK = 1024 * 1024
+_PathLike = Union[str, os.PathLike]
 
 
-def engine_version():
+def engine_version() -> str:
     """Return the installed surfit version, or ``"unknown"`` in a source tree."""
     try:
         return _metadata.version("surfit")
@@ -25,7 +28,7 @@ def engine_version():
         return "unknown"
 
 
-def file_sha256(path):
+def file_sha256(path: _PathLike) -> str:
     """SHA-256 of a file, read in chunks so large inputs do not fill RAM."""
     digest = hashlib.sha256()
     with open(path, "rb") as stream:
@@ -34,7 +37,7 @@ def file_sha256(path):
     return digest.hexdigest()
 
 
-def source_hashes(sources):
+def source_hashes(sources: Any = None) -> dict[str, str]:
     """Return ``{path: sha256}`` for a path or a path -> hash mapping.
 
     A mapping is useful when the caller already hashed the inputs; otherwise
@@ -45,14 +48,14 @@ def source_hashes(sources):
         return {}
     items = sources.items() if hasattr(sources, "items") else (
         (path, None) for path in sources)
-    hashes = {}
+    hashes: dict[str, str] = {}
     for path, digest in items:
         key = str(path)
         hashes[key] = digest if digest is not None else file_sha256(path)
     return hashes
 
 
-def build_provenance(task, sources=None):
+def build_provenance(task: Any, sources: Any = None) -> dict[str, Any]:
     """Fields shared by ``report()`` and the JSON metadata sidecar."""
     task_metadata = getattr(task, "metadata", {})
     crs = task_metadata.get("crs")

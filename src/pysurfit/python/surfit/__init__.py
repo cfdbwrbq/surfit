@@ -2,9 +2,8 @@
 
 surfit computes a regular grid from scattered data (points, curves, contours,
 surfaces, areas) under "gridding rules": functionals, inequalities, trends,
-faults and weights.  This package drives the original C++ engine, so results
-are identical to those of the Tcl front end -- see
-``src/pysurfit/tests/test_parity.py`` and ``run_tcl_suite.py``.
+faults and weights.  This package drives the original C++ engine; the recorded
+3.7.2 traces and the parity suite are the reference for numerical behaviour.
 
 The high-level entry point is :class:`Session`::
 
@@ -18,8 +17,8 @@ The high-level entry point is :class:`Session`::
     task.solve()
     grid = task.values()              # numpy array, (count_y, count_x)
 
-Every command the compiled core exposes is re-exported here under the same
-name the Tcl front end uses, so a Tcl script maps one call to one call.
+Every command the compiled core exposes is re-exported here under its engine
+command name, so existing call sites map one call to one call.
 """
 
 import contextlib
@@ -80,7 +79,7 @@ def surf_names():
 def surf_index(pattern=_ANY):
     """Index of the first surface matching a shell-style pattern, or -1.
 
-    The Tcl front end selects objects the same way, by name with wildcards.
+    Objects are selected by name with wildcards, as in the engine commands.
     """
     for pos, name in enumerate(surf_names()):
         if fnmatch.fnmatchcase(name, pattern):
@@ -502,7 +501,7 @@ class Session:
     def grid_auto(self, step_x=0, step_y=0, percent=2, name=None):
         """Creates the target grid over the bounds of the loaded data.
 
-        This is the Tcl ``grid`` command; :meth:`grid` is ``grid_get``.  With
+        This is the historical ``grid`` command; :meth:`grid` is ``grid_get``.  With
         no step the grid is 255 cells across, and `percent` widens the data
         bounds by that much before the grid is fitted.
         """
@@ -696,7 +695,7 @@ class Session:
 
 
 def _reexport_commands():
-    """Makes every compiled command available under its Tcl name.
+    """Makes every compiled command available under its engine name.
 
     Names already defined above win, so the richer Python helpers stay in
     place while the plain command wrappers are re-exported wholesale.

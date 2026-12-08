@@ -209,6 +209,9 @@ run sessions "$PYTHON" "$TESTS/test_sessions.py"
 step "per-session managers"
 run context "$PYTHON" "$TESTS/test_context.py"
 
+step "public API names and Session commands"
+run public-api "$PYTHON" "$TESTS/test_public_api.py"
+
 step "per-task sstuff context"
 run sstuff-state "$PYTHON" "$TESTS/test_sstuff_state.py"
 

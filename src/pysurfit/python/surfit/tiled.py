@@ -22,20 +22,23 @@ import numpy as np
 from surfit import UNDEF_VALUE, Session
 
 
-def _write_points(path, x, y, z):
+def _write_points(path: Any, x: Any, y: Any, z: Any) -> None:
     with open(path, "w", encoding="ascii") as stream:
         for xi, yi, zi in zip(x, y, z):
             stream.write("%.17g\t%.17g\t%.17g\n" % (xi, yi, zi))
 
 
-def _grid_size(start, end, step):
+def _grid_size(start: Any, end: Any, step: Any) -> int:
     return int(round((end - start) / step)) + 1
 
 
-def solve_point_tiles(x, y, z, extent, step, inner=256, halo=32,
-                      weights=None, completer=(1, 1.6), tol=1e-6,
-                      map_name="tiled", memmap_path="tiled.f64",
-                      crs=None, geotiff_path=None, progress=None):
+def solve_point_tiles(x: Any, y: Any, z: Any, extent: Any, step: float,
+                      inner: int = 256, halo: int = 32, weights: Any = None,
+                      completer: Any = (1, 1.6), tol: float = 1e-6,
+                      map_name: str = "tiled",
+                      memmap_path: str = "tiled.f64", crs: Any = None,
+                      geotiff_path: Any = None,
+                      progress: Any = None) -> dict[str, Any]:
     """Solve a point task tile by tile into a memmap.
 
     ``extent`` is ``(xmin, xmax, ymin, ymax)``.  ``inner`` and ``halo`` are in
@@ -130,7 +133,8 @@ def solve_point_tiles(x, y, z, extent, step, inner=256, halo=32,
             "extent": extent_dict, "tiles": tiles}
 
 
-def tile_boxes(extent, step, inner=256, halo=32):
+def tile_boxes(extent: Any, step: float, inner: int = 256,
+               halo: int = 32) -> Any:
     """Yield the global and local geometry of each tile.
 
     The dict has ``index``, ``inner`` and ``halo`` slices (row/column node
@@ -163,7 +167,8 @@ def tile_boxes(extent, step, inner=256, halo=32):
             }
 
 
-def select_geometries(geometries, bounds, margin=0.0):
+def select_geometries(geometries: Any, bounds: Any,
+                      margin: float = 0.0) -> Any:
     """Return polylines/polygons whose bounding box intersects ``bounds``.
 
     ``geometries`` is an iterable of ``(n, 2)`` or ``(n, 3)`` arrays.  A
@@ -186,9 +191,11 @@ def select_geometries(geometries, bounds, margin=0.0):
     return selected
 
 
-def solve_tiled(build_tile, extent, step, inner=256, halo=32,
-                memmap_path="tiled.f64", crs=None, geotiff_path=None,
-                progress=None):
+def solve_tiled(build_tile: Any, extent: Any, step: float,
+                inner: int = 256, halo: int = 32,
+                memmap_path: str = "tiled.f64", crs: Any = None,
+                geotiff_path: Any = None,
+                progress: Any = None) -> dict[str, Any]:
     """Solve arbitrary rules tile by tile into a memmap.
 
     ``build_tile(tile)`` receives one dict from :func:`tile_boxes` and must

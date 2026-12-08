@@ -237,7 +237,7 @@ script-style код. Динамические re-export фасада прове�
 Mypy — намеренно поэтапный каркас. Цель — Python 3.9; проверяются импорты и
 аннотированные определения, ``check_untyped_defs`` выключен, потому что пакет
 писался до аннотаций, а pybind11 не даёт типов. Модули с неаннотированными
-телами включаются по одному по мере добавления аннотаций; ``crs.py``, ``provenance.py`` и ``padding.py`` — первые
+телами включаются по одному по мере добавления аннотаций; ``crs.py``, ``provenance.py``, ``padding.py`` и ``sections.py`` — первые
 модули с ``check_untyped_defs`` и ``disallow_untyped_defs``. Запуск:
 ``mypy src/pysurfit/python/surfit``.
 

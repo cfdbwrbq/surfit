@@ -5,12 +5,15 @@ one profile per layer and optional calibrated-interval profiles.  It is a
 sampling utility, not a second interpolation grid.
 """
 
+from typing import Any, Optional
+
 import numpy as np
 
 _UNDEF = float(np.finfo(np.float32).max)
 
 
-def _path_samples(path_x, path_y, samples):
+def _path_samples(path_x: Any, path_y: Any,
+                  samples: Optional[int]) -> tuple[Any, Any, Any]:
     path_x = np.asarray(path_x, dtype=float).ravel()
     path_y = np.asarray(path_y, dtype=float).ravel()
     if path_x.size != path_y.size:
@@ -31,7 +34,7 @@ def _path_samples(path_x, path_y, samples):
     return distance, x, y
 
 
-def _sample(values, extent, x, y, method):
+def _sample(values: Any, extent: Any, x: Any, y: Any, method: str) -> Any:
     values = np.asarray(values, dtype=float)
     x0 = float(extent["min_x"])
     y0 = float(extent["min_y"])
@@ -77,7 +80,8 @@ def _sample(values, extent, x, y, method):
     return result
 
 
-def stack_section(stack, path_x, path_y, samples=200, method="bilinear"):
+def stack_section(stack: Any, path_x: Any, path_y: Any, samples: int = 200,
+                  method: str = "bilinear") -> dict[str, Any]:
     """Sample every layer (and its interval) along a polyline."""
     extent = stack.extent()
     distance, x, y = _path_samples(path_x, path_y, samples)

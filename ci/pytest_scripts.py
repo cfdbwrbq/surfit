@@ -38,8 +38,10 @@ INTEGRATION = {
     "test_postgis.py",
 }
 OPTIONAL = INTEGRATION | {
-    "test_viewer.py",
+    "test_crs.py",
+    "test_extensions.py",
     "test_pyvista.py",
+    "test_viewer.py",
 }
 TIMEOUT_SECONDS = 1800
 
@@ -81,6 +83,12 @@ def test_script(script):
         text=True,
         timeout=TIMEOUT_SECONDS,
     )
+    output = (result.stdout or "").strip()
+    lines = output.splitlines()
+    if result.returncode == 0 and lines and lines[0].startswith("SKIP:"):
+        # Scripts self-skip when an optional dependency is absent.  Do not let
+        # that look like a covered run in JUnit.
+        pytest.skip(lines[0])
     if result.returncode != 0:
-        tail = "\n".join((result.stdout or "").splitlines()[-40:])
+        tail = "\n".join(lines[-40:])
         pytest.fail("%s exited %s\n%s" % (script.name, result.returncode, tail))

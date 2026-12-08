@@ -12,13 +12,15 @@ and whole blocks are assigned to folds.  Choose the block size from the
 variogram range when one is available; a block smaller than the range leaks.
 """
 
+from typing import Any
+
 import numpy as np
 
 from surfit import _surfit as _core  # type: ignore[attr-defined]
 from surfit.diagnostics import point_residuals
 
 
-def _points(x, y):
+def _points(x: Any, y: Any) -> tuple[Any, Any]:
     x = np.asarray(x, dtype=float).ravel()
     y = np.asarray(y, dtype=float).ravel()
     if x.size != y.size:
@@ -28,14 +30,14 @@ def _points(x, y):
     return x, y
 
 
-def _block_size(x, y, folds, block):
+def _block_size(x: Any, y: Any, folds: Any, block: Any) -> Any:
     if block is None:
         span = max(float(np.ptp(x)), float(np.ptp(y)))
         if span <= 0:
             raise ValueError("cannot infer a block size from zero extent")
         return span / np.sqrt(folds)
     if np.isscalar(block):
-        size = float(block)
+        size = float(np.asarray(block, dtype=float).item())
         return size, size
     block = tuple(float(value) for value in block)
     if len(block) != 2 or min(block) <= 0:
@@ -43,7 +45,7 @@ def _block_size(x, y, folds, block):
     return block
 
 
-def block_labels(x, y, block):
+def block_labels(x: Any, y: Any, block: Any) -> Any:
     """Return one integer block id per point, numbered from zero."""
     x, y = _points(x, y)
     block_x, block_y = _block_size(x, y, 1, block)
@@ -54,8 +56,9 @@ def block_labels(x, y, block):
     return labels
 
 
-def fold_assignment(x, y, folds=4, mode="random", block=None, seed=0,
-                    groups=None):
+def fold_assignment(x: Any, y: Any, folds: Any = 4, mode: str = "random",
+                    block: Any = None, seed: Any = 0,
+                    groups: Any = None) -> Any:
     """Return one fold label per point.
 
     ``mode="random"`` shuffles the point indices; ``mode="kfold"`` keeps the
@@ -112,7 +115,7 @@ def fold_assignment(x, y, folds=4, mode="random", block=None, seed=0,
     return np.array([block_fold[int(value)] for value in labels], dtype=int)
 
 
-def _values_and_extent(result, extent):
+def _values_and_extent(result: Any, extent: Any) -> tuple[Any, Any]:
     if isinstance(result, tuple):
         if len(result) != 2:
             raise TypeError("build() tuple must be (values, extent)")
@@ -130,7 +133,7 @@ def _values_and_extent(result, extent):
     return np.asarray(result, dtype=float), extent
 
 
-def _metrics(residuals, weights):
+def _metrics(residuals: Any, weights: Any) -> dict[str, Any]:
     residuals = np.asarray(residuals, dtype=float)
     weights = np.asarray(weights, dtype=float)
     if residuals.size == 0:
@@ -147,8 +150,10 @@ def _metrics(residuals, weights):
     }
 
 
-def cross_validate(build, x, y, z, weights=None, folds=4, mode="random",
-                   block=None, seed=0, extent=None, groups=None, n_jobs=1):
+def cross_validate(build: Any, x: Any, y: Any, z: Any, weights: Any = None,
+                   folds: Any = 4, mode: str = "random", block: Any = None,
+                   seed: Any = 0, extent: Any = None, groups: Any = None,
+                   n_jobs: int = 1) -> dict[str, Any]:
     """Run spatial cross-validation and return held-out summary metrics.
 
     ``build(train_indices, train_weights)`` must return a solved task,
@@ -184,7 +189,7 @@ def cross_validate(build, x, y, z, weights=None, folds=4, mode="random",
     if groups is not None:
         groups = np.asarray(groups).ravel()
 
-    def run_fold(number):
+    def run_fold(number: int) -> Any:
         train = np.flatnonzero(labels != number)
         test = np.flatnonzero(labels == number)
         if train.size == 0 or test.size == 0:

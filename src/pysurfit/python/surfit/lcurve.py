@@ -5,10 +5,12 @@ misfit versus a roughness norm.  It is a heuristic corner finder, not GCV and
 not a proof that the chosen smoothing is optimal.
 """
 
+from typing import Any
+
 import numpy as np
 
 
-def roughness(values, extent, order=2):
+def roughness(values: Any, extent: Any, order: int = 2) -> float:
     """RMS of first or second finite differences over defined cells."""
     values = np.asarray(values, dtype=float)
     dx = float(extent["step_x"])
@@ -27,7 +29,7 @@ def roughness(values, extent, order=2):
     return float(np.sqrt(np.mean(values * values))) if values.size else float("nan")
 
 
-def _corner(scores):
+def _corner(scores: Any) -> int:
     misfit = np.array([score["misfit"] for score in scores], dtype=float)
     rough = np.array([score["roughness"] for score in scores], dtype=float)
     good = np.isfinite(misfit) & np.isfinite(rough)
@@ -48,8 +50,11 @@ def _corner(scores):
     return int(indices[int(np.argmax(distances))])
 
 
-def select_parameter_lcurve(build, x, y, z, parameters, weights=None,
-                            order=2, extent=None, holdout=0.25, seed=0):
+def select_parameter_lcurve(build: Any, x: Any, y: Any, z: Any,
+                            parameters: Any, weights: Any = None,
+                            order: int = 2, extent: Any = None,
+                            holdout: float = 0.25,
+                            seed: Any = 0) -> dict[str, Any]:
     """Run one solve per parameter and choose the L-curve corner.
 
     ``build(parameter, train_indices, train_weights)`` must return a solved

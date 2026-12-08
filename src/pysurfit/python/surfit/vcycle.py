@@ -6,17 +6,19 @@ numerical baseline rather than an integrated solver.  It uses a cell-centred
 red-black Gauss-Seidel smoothing.
 """
 
+from typing import Any
+
 import numpy as np
 
 
-def _laplacian(n):
+def _laplacian(n: int) -> Any:
     diagonal = np.diag(np.full(n, 2.0))
     off = np.diag(np.full(n - 1, -1.0), 1)
     one_d = diagonal + off + off.T
     return np.kron(np.eye(n), one_d) + np.kron(one_d, np.eye(n))
 
 
-def _interpolation(n):
+def _interpolation(n: int) -> Any:
     coarse = n // 2
     matrix = np.zeros((n, coarse))
     for index in range(n):
@@ -32,7 +34,7 @@ def _interpolation(n):
     return matrix
 
 
-def _smooth(u, b, n, iterations=2):
+def _smooth(u: Any, b: Any, n: int, iterations: int = 2) -> None:
     for _ in range(iterations):
         for color in (0, 1):
             for i in range(n):
@@ -51,7 +53,7 @@ def _smooth(u, b, n, iterations=2):
                     u[i * n + j] = value / 4.0
 
 
-def _vcycle(matrix, b, n, u):
+def _vcycle(matrix: Any, b: Any, n: int, u: Any) -> Any:
     _smooth(u, b, n)
     residual = b - matrix @ u
     if n <= 4:
@@ -66,7 +68,7 @@ def _vcycle(matrix, b, n, u):
     return u
 
 
-def poisson_vcycle(n=64, cycles=6):
+def poisson_vcycle(n: int = 64, cycles: int = 6) -> dict[str, Any]:
     """Run V-cycles on a cell-centred Poisson problem and return residuals."""
     if n < 8 or (n & (n - 1)) != 0:
         raise ValueError("n must be a power of two, at least 8")

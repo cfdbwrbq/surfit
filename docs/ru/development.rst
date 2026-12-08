@@ -241,9 +241,8 @@ Mypy — намеренно поэтапный каркас. Цель — Python
 ``volumetrics.py``, ``ensemble.py``, ``geo.py``, ``recipe.py``,
 ``cross_validation.py``, ``resolution.py``, ``benchmark.py``, ``sampling.py``,
 ``mesh.py``, ``lcurve.py``, ``vcycle.py``, ``diagnostics.py``,
-``spatial_diagnostics.py``, ``geotiff.py`` и ``tiled.py`` включены с
-``check_untyped_defs`` и ``disallow_untyped_defs``. ``stack.py`` пока проверяется
-только по телам функций; его сигнатуры аннотируются постепенно. Фасад ``__init__.py``
+``spatial_diagnostics.py``, ``geotiff.py``, ``tiled.py`` и ``stack.py``
+включены с ``check_untyped_defs`` и ``disallow_untyped_defs``. Фасад ``__init__.py``
 тоже проверяется по телам, но диагностика undefined-name и атрибутов
 pybind11-расширения отключена: командная поверхность собирается динамически,
 а её контракт проверяет ``test_public_api.py``. Запуск:

@@ -8,7 +8,7 @@ otherwise, so the existing Session API remains the primitive.
 
 import time
 
-from typing import Any
+from typing import Any, Optional
 
 import numpy as np
 
@@ -17,18 +17,18 @@ from surfit import _surfit as _core  # type: ignore[attr-defined]
 _UNDEF = float(np.finfo(np.float32).max)
 
 
-def _defined(values):
+def _defined(values: Any) -> Any:
     return ~np.isclose(values, _UNDEF, rtol=1e-6)
 
 
-def _extent_of(task):
+def _extent_of(task: Any) -> Any:
     position = int(task.surf_count()) - 1
     if position < 0:
         raise ValueError("layer build() returned a task without a surface")
     return _core.surf_extent(position)
 
 
-def _same_extent(first, second):
+def _same_extent(first: Any, second: Any) -> bool:
     keys = ("min_x", "max_x", "min_y", "max_y", "step_x", "step_y",
             "count_x", "count_y")
     return all(np.isclose(float(first[key]), float(second[key]))
@@ -38,7 +38,7 @@ def _same_extent(first, second):
 class StackValidationError(ValueError):
     """Raised by ``SurfaceStack.validate(strict=True)``."""
 
-    def __init__(self, validation):
+    def __init__(self, validation: Any) -> None:
         self.validation = validation
         messages = [item["message"] for item in validation["violations"]]
         super().__init__("stack validation failed: " + "; ".join(messages))
@@ -47,13 +47,14 @@ class StackValidationError(ValueError):
 class SurfaceRelation:
     """A condition passed to a layer builder for an inter-surface relation."""
 
-    def __init__(self, values, extent, min_thickness=0.0, penalty=0.0):
+    def __init__(self, values: Any, extent: Any, min_thickness: float = 0.0,
+                 penalty: float = 0.0) -> None:
         self.values = np.asarray(values, dtype=float)
         self.extent = dict(extent)
         self.min_thickness = float(min_thickness)
         self.penalty = float(penalty)
 
-    def apply(self, task, name="__stack_relation"):
+    def apply(self, task: Any, name: str = "__stack_relation") -> None:
         """Add the relation to an *unsolved* task before its next functional."""
         shifted = self.values + self.min_thickness
         shifted[~_defined(self.values)] = _UNDEF
@@ -65,10 +66,10 @@ class SurfaceRelation:
 class SurfaceRelations:
     """All inter-surface conditions that apply to one layer."""
 
-    def __init__(self, relations):
+    def __init__(self, relations: Any) -> None:
         self.relations = list(relations)
 
-    def apply(self, task):
+    def apply(self, task: Any) -> None:
         for index, relation in enumerate(self.relations):
             relation.apply(task, "__stack_relation_%d" % index)
 
@@ -76,21 +77,22 @@ class SurfaceRelations:
 class SurfaceStack:
     """A named, ordered set of surfaces on one grid."""
 
-    def __init__(self, name="stack"):
+    def __init__(self, name: str = "stack") -> None:
         self._name = name
         self._map_name = name
-        self._layers = []
-        self._relations = []
-        self._tasks = []
-        self._values = []
-        self._timings = {}
-        self._provenance = {}
-        self._uncertainty = {}
-        self._memmaps = []
-        self._extent = None
+        self._layers: list[tuple[str, Any]] = []
+        self._relations: list[dict[str, Any]] = []
+        self._tasks: list[Any] = []
+        self._values: list[Any] = []
+        self._timings: dict[str, Any] = {}
+        self._provenance: dict[str, Any] = {}
+        self._uncertainty: dict[str, Any] = {}
+        self._memmaps: list[Any] = []
+        self._extent: Optional[dict[str, Any]] = None
 
-    def add_layer(self, name, build, above=None, below=None,
-                  min_thickness=0.0, penalty=0.0):
+    def add_layer(self, name: Any, build: Any = None, above: Any = None,
+                  below: Any = None, min_thickness: float = 0.0,
+                  penalty: float = 0.0) -> "SurfaceStack":
         """Add a layer; ``build()`` returns a Session.
 
         ``above`` means ``this >= named + min_thickness``; ``below`` means
@@ -111,7 +113,9 @@ class SurfaceStack:
         self._layers.append((str(name), build))
         return self
 
-    def add_relation(self, upper, lower, min_thickness=0.0, penalty=0.0):
+    def add_relation(self, upper: Any, lower: Any,
+                     min_thickness: float = 0.0,
+                     penalty: float = 0.0) -> "SurfaceStack":
         """Constrain ``upper >= lower + min_thickness``.
 
         The relation may refer to layers added later; it is resolved by the
@@ -125,8 +129,9 @@ class SurfaceStack:
         })
         return self
 
-    def set_layer_provenance(self, name, sources=None, params=None,
-                             metadata=None):
+    def set_layer_provenance(self, name: Any, sources: Any = None,
+                             params: Any = None,
+                             metadata: Any = None) -> "SurfaceStack":
         """Attach auditable metadata to a layer.
 
         ``sources`` maps a source path/name to its SHA-256 (or another stable
@@ -144,7 +149,7 @@ class SurfaceStack:
             record.setdefault("metadata", {}).update(dict(metadata))
         return self
 
-    def provenance(self, name):
+    def provenance(self, name: Any) -> Any:
         """Return a copy of one layer's provenance record."""
         if name not in self.layer_names():
             raise KeyError("unknown layer %r" % (name,))
@@ -152,9 +157,10 @@ class SurfaceStack:
 
         return copy.deepcopy(self._provenance.get(str(name), {}))
 
-    def set_layer_uncertainty(self, name, residuals=None, level=0.9,
-                              lower=None, upper=None, symmetric=True,
-                              coverage=None):
+    def set_layer_uncertainty(self, name: Any, residuals: Any = None,
+                              level: float = 0.9, lower: Any = None,
+                              upper: Any = None, symmetric: bool = True,
+                              coverage: Any = None) -> "SurfaceStack":
         """Attach a calibrated interval to a solved layer.
 
         Pass held-out ``residuals`` to calibrate the width, or explicit
@@ -200,7 +206,7 @@ class SurfaceStack:
         }
         return self
 
-    def interval(self, name):
+    def interval(self, name: Any) -> dict[str, Any]:
         """Return the calibrated interval for one layer."""
         if name not in self.layer_names():
             raise KeyError("unknown layer %r" % (name,))
@@ -216,7 +222,7 @@ class SurfaceStack:
             "coverage": record["coverage"],
         }
 
-    def _uncertainty_summary(self, name):
+    def _uncertainty_summary(self, name: Any) -> Any:
         record = self._uncertainty.get(name)
         if record is None:
             return None
@@ -238,7 +244,7 @@ class SurfaceStack:
             "median_width": median_width,
         }
 
-    def _relation_conflicts(self):
+    def _relation_conflicts(self) -> list[dict[str, Any]]:
         conflicts = []
         for relation in self._relations:
             upper = self._uncertainty.get(relation["upper"])
@@ -258,7 +264,7 @@ class SurfaceStack:
             })
         return conflicts
 
-    def _topological_order(self):
+    def _topological_order(self) -> list[str]:
         names = self.layer_names()
         incoming = {name: 0 for name in names}
         outgoing: dict[str, list[str]] = {name: [] for name in names}
@@ -284,44 +290,47 @@ class SurfaceStack:
             raise ValueError("relation graph contains a cycle")
         return ordered
 
-    def layer_names(self):
+    def layer_names(self) -> list[str]:
         return [name for name, _ in self._layers]
-    def extent(self):
+    def extent(self) -> dict[str, Any]:
         """Copy of the stack extent (min/max/step/counts)."""
         if self._extent is None:
             raise RuntimeError("solve() the stack first")
         return dict(self._extent)
 
 
-    def _uses_memmap(self):
+    def _uses_memmap(self) -> bool:
         return any(isinstance(value, np.memmap) for value in self._values)
 
-    def to_xarray(self):
+    def to_xarray(self) -> Any:
         """Eager xarray Dataset with layers and calibrated intervals."""
         from surfit.xarray_export import to_xarray as _to_xarray
 
         return _to_xarray(self)
 
-    def to_zarr(self, path, mode="w", **kwargs):
+    def to_zarr(self, path: Any, mode: str = "w", **kwargs: Any) -> Any:
         """Write the eager Dataset to Zarr (xarray/zarr are optional)."""
         from surfit.xarray_export import to_zarr as _to_zarr
 
         return _to_zarr(self, path, mode=mode, **kwargs)
 
-    def export_gltf(self, path, names=None, masks=None, up_axis="y"):
+    def export_gltf(self, path: Any, names: Any = None, masks: Any = None,
+                    up_axis: str = "y") -> Any:
         """Write selected layers as one glTF file."""
         from surfit.mesh import export_gltf, stack_meshes
 
         return export_gltf(path, stack_meshes(self, names, masks),
                            up_axis=up_axis)
 
-    def export_obj(self, path, names=None, masks=None):
+    def export_obj(self, path: Any, names: Any = None,
+                   masks: Any = None) -> Any:
         """Write selected layers as OBJ groups."""
         from surfit.mesh import export_obj, stack_meshes
 
         return export_obj(path, stack_meshes(self, names, masks))
 
-    def export_stl(self, path, name=None, mask=None, binary=True):
+    def export_stl(self, path: Any, name: Any = None, mask: Any = None,
+                   binary: bool = True) -> Any:
         """Write one layer as STL."""
         from surfit.mesh import export_stl, grid_mesh
 
@@ -330,20 +339,21 @@ class SurfaceStack:
             self.values(name), self.extent(), mask=mask, name=name),
             binary=binary)
 
-    def to_pyvista(self, names=None, masks=None):
+    def to_pyvista(self, names: Any = None, masks: Any = None) -> Any:
         """Return a PyVista object for selected layers (optional)."""
         from surfit.mesh import stack_meshes, to_pyvista as _to_pyvista
 
         return _to_pyvista(stack_meshes(self, names, masks))
 
-    def section(self, path_x, path_y, samples=200, method="bilinear"):
+    def section(self, path_x: Any, path_y: Any, samples: int = 200,
+                method: str = "bilinear") -> Any:
         """Sample all layers and intervals along a polyline."""
         from surfit.sections import stack_section
 
         return stack_section(self, path_x, path_y, samples=samples,
                              method=method)
 
-    def save(self, directory):
+    def save(self, directory: Any) -> Any:
         """Persist the solved stack as .npy layers plus a JSON manifest."""
         import copy
         import json
@@ -356,7 +366,7 @@ class SurfaceStack:
         os.makedirs(directory, exist_ok=True)
         layers_dir = os.path.join(directory, "layers")
         os.makedirs(layers_dir, exist_ok=True)
-        document = {
+        document: dict[str, Any] = {
             "format": "surfit-surface-stack",
             "version": 1,
             "engine_version": engine_version(),
@@ -372,7 +382,7 @@ class SurfaceStack:
             filename = "%03d.npy" % index
             np.save(os.path.join(layers_dir, filename), values,
                     allow_pickle=False)
-            item = {"name": name, "file": filename}
+            item: dict[str, Any] = {"name": name, "file": filename}
             record = self._uncertainty.get(name)
             if record is not None:
                 uncertainty_dir = os.path.join(directory, "uncertainty")
@@ -398,7 +408,7 @@ class SurfaceStack:
         return directory
 
     @classmethod
-    def load(cls, directory, mmap=False):
+    def load(cls, directory: Any, mmap: bool = False) -> "SurfaceStack":
         """Load a stack written by :meth:`save`.
 
         With ``mmap=True`` the layer arrays are read-only memory maps; use
@@ -410,13 +420,14 @@ class SurfaceStack:
 
         manifest_path = os.path.join(directory, "manifest.json")
         with open(manifest_path, encoding="utf-8") as stream:
-            document = json.load(stream)
+            document: dict[str, Any] = json.load(stream)
         if document.get("format") != "surfit-surface-stack":
             raise ValueError("not a surfit surface stack: %s" % (directory,))
         if int(document.get("version", 0)) != 1:
             raise ValueError("unsupported stack version")
         stack = cls(document.get("name", "stack"))
-        stack._extent = dict(document["extent"])
+        extent = dict(document["extent"])
+        stack._extent = extent
         stack._timings = dict(document.get("timings", {}))
         stack._provenance = dict(document.get("provenance", {}))
         layers = []
@@ -425,8 +436,7 @@ class SurfaceStack:
             path = os.path.join(directory, "layers", item["file"])
             array = np.load(path, allow_pickle=False,
                             mmap_mode="r" if mmap else None)
-            expected = (int(stack._extent["count_y"]),
-                        int(stack._extent["count_x"]))
+            expected = (int(extent["count_y"]), int(extent["count_x"]))
             if array.shape != expected:
                 raise ValueError("layer %r has shape %s, expected %s"
                                  % (item["name"], array.shape, expected))
@@ -458,7 +468,7 @@ class SurfaceStack:
             stack._memmaps = list(values)
         return stack
 
-    def _persist_values(self, values, directory):
+    def _persist_values(self, values: Any, directory: Any) -> list[Any]:
         import os
 
         os.makedirs(directory, exist_ok=True)
@@ -472,7 +482,7 @@ class SurfaceStack:
             mapped.append(array)
         return mapped
 
-    def _build_layer(self, item):
+    def _build_layer(self, item: Any) -> Any:
         name, build = item
         task = build()
         if not hasattr(task, "values"):
@@ -481,8 +491,9 @@ class SurfaceStack:
             task.solve()
         return task
 
-    def solve(self, parallel=False, workers=None, memmap=False,
-              memmap_dir=None):
+    def solve(self, parallel: bool = False, workers: Any = None,
+              memmap: bool = False,
+              memmap_dir: Any = None) -> "SurfaceStack":
         """Build and solve every layer, checking the shared grid.
 
         ``parallel=True`` builds/solves independent layers in a thread pool.
@@ -575,7 +586,7 @@ class SurfaceStack:
         self._extent = extent
         return self
 
-    def thickness(self, name):
+    def thickness(self, name: Any) -> Any:
         """Thickness to the next layer; NaN where either side is undefined."""
         if not self._values:
             raise RuntimeError("solve() the stack first")
@@ -592,12 +603,13 @@ class SurfaceStack:
         result[both] = upper[both] - lower[both]
         return result
 
-    def pinchout_mask(self, name, threshold=0.0):
+    def pinchout_mask(self, name: Any, threshold: float = 0.0) -> Any:
         """Boolean cells where the layer is absent/non-positive thickness."""
         thickness = self.thickness(name)
         return np.isfinite(thickness) & (thickness <= float(threshold))
 
-    def apply_pinchout(self, name, threshold=0.0, mode="merge"):
+    def apply_pinchout(self, name: Any, threshold: float = 0.0,
+                       mode: str = "merge") -> int:
         """Apply an explicit post-solve pinch-out to the named layer.
 
         ``mode="merge"`` sets the upper layer to the lower value (zero
@@ -619,7 +631,7 @@ class SurfaceStack:
             self._values[index][mask] = _UNDEF
         return int(mask.sum())
 
-    def values(self, name=None):
+    def values(self, name: Any = None) -> Any:
         """Return one layer array, or a name -> array mapping."""
         if not self._values:
             raise RuntimeError("solve() the stack first")
@@ -631,9 +643,10 @@ class SurfaceStack:
                 return value
         raise KeyError("unknown layer %r" % (name,))
 
-    def validate(self, max_crossings=0, min_thickness=None,
-                 min_coverage=None, max_relation_conflicts=None,
-                 strict=False):
+    def validate(self, max_crossings: int = 0, min_thickness: Any = None,
+                 min_coverage: Any = None,
+                 max_relation_conflicts: Any = None,
+                 strict: bool = False) -> dict[str, Any]:
         """Check the solved stack against explicit thresholds.
 
         Returns ``{"ok", "violations", "report", "thresholds"}``.  With
@@ -727,7 +740,7 @@ class SurfaceStack:
             raise StackValidationError(validation)
         return validation
 
-    def _streaming_report(self, chunk_rows=None):
+    def _streaming_report(self, chunk_rows: Any = None) -> dict[str, Any]:
         """Build the report in bounded row chunks.
 
         Min/max/crossings/pinch-outs are exact.  The median comes from a
@@ -740,7 +753,8 @@ class SurfaceStack:
         if chunk_rows is None:
             chunk_rows = max(1, 4000000 // max(1, count_x * 8))
         chunk_rows = min(int(chunk_rows), count_y)
-        report = {"name": self._name, "layers": [], "crossings": 0,
+        report: dict[str, Any] = {"name": self._name, "layers": [],
+                                  "crossings": 0,
                   "thickness": [], "seconds": self._timings.get("seconds"),
                   "streaming": True, "chunk_rows": chunk_rows}
         for index, ((name, _), values) in enumerate(
@@ -820,7 +834,7 @@ class SurfaceStack:
         report["relation_conflicts"] = self._relation_conflicts()
         return report
 
-    def report(self, streaming=False):
+    def report(self, streaming: bool = False) -> dict[str, Any]:
         """JSON-ready crossings, thickness and pinch-out summary.
 
         ``streaming=True`` uses row chunks and a histogram median; it is the
@@ -830,8 +844,9 @@ class SurfaceStack:
             return self._streaming_report()
         if not self._values:
             raise RuntimeError("solve() the stack first")
-        report = {"name": self._name, "layers": [], "crossings": 0,
-                  "thickness": [], "seconds": self._timings.get("seconds")}
+        report: dict[str, Any] = {
+            "name": self._name, "layers": [], "crossings": 0,
+            "thickness": [], "seconds": self._timings.get("seconds")}
         for index, ((name, _), values) in enumerate(
                 zip(self._layers, self._values)):
             defined = _defined(values)
@@ -864,7 +879,7 @@ class SurfaceStack:
         report["relation_conflicts"] = self._relation_conflicts()
         return report
 
-    def close(self):
+    def close(self) -> None:
         for task in self._tasks:
             close = getattr(task, "close", None)
             if close is not None:
@@ -878,9 +893,9 @@ class SurfaceStack:
         self._tasks = []
         self._values = []
 
-    def __enter__(self):
+    def __enter__(self) -> "SurfaceStack":
         return self
 
-    def __exit__(self, *exc_info):
+    def __exit__(self, *exc_info: Any) -> None:
         self.close()
-        return False
+        return None

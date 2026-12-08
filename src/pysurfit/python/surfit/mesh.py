@@ -9,16 +9,19 @@ import base64
 import json
 import struct
 
+from typing import Any
+
 import numpy as np
 
 _UNDEF = float(np.finfo(np.float32).max)
 
 
-def _defined(values):
+def _defined(values: Any) -> Any:
     return ~np.isclose(values, _UNDEF, rtol=1e-6) & np.isfinite(values)
 
 
-def grid_mesh(values, extent, mask=None, name=None):
+def grid_mesh(values: Any, extent: Any, mask: Any = None,
+              name: Any = None) -> dict[str, Any]:
     """Return vertices/faces for defined cells of a regular grid."""
     values = np.asarray(values, dtype=float)
     if values.ndim != 2:
@@ -60,7 +63,8 @@ def grid_mesh(values, extent, mask=None, name=None):
     }
 
 
-def stack_meshes(stack, names=None, masks=None):
+def stack_meshes(stack: Any, names: Any = None,
+                 masks: Any = None) -> dict[str, Any]:
     """Triangulate every selected layer of a SurfaceStack."""
     names = list(stack.layer_names() if names is None else names)
     result = {}
@@ -71,21 +75,21 @@ def stack_meshes(stack, names=None, masks=None):
     return result
 
 
-def _mesh_mapping(layers):
+def _mesh_mapping(layers: Any) -> Any:
     if isinstance(layers, dict) and "vertices" not in layers:
         return layers
     return {layers.get("name", "surface"): layers}
 
 
-def _gltf_document(layers, up_axis):
-    document = {
+def _gltf_document(layers: Any, up_axis: str) -> dict[str, Any]:
+    document: dict[str, Any] = {
         "asset": {"version": "2.0", "generator": "surfit"},
         "scene": 0,
         "scenes": [{"nodes": []}],
         "nodes": [], "meshes": [], "accessors": [], "bufferViews": [],
         "buffers": [],
     }
-    blobs = []
+    blobs: list[bytes] = []
     offset = 0
     for index, (name, mesh) in enumerate(layers.items()):
         vertices = np.asarray(mesh["vertices"], dtype=np.float64)
@@ -126,7 +130,7 @@ def _gltf_document(layers, up_axis):
     return document
 
 
-def export_gltf(path, layers, up_axis="y"):
+def export_gltf(path: Any, layers: Any, up_axis: str = "y") -> Any:
     """Write a minimal glTF 2.0 file (embedded buffer) for one or more meshes."""
     meshes = _mesh_mapping(layers)
     document = _gltf_document(meshes, up_axis)
@@ -135,7 +139,7 @@ def export_gltf(path, layers, up_axis="y"):
     return path
 
 
-def export_obj(path, layers):
+def export_obj(path: Any, layers: Any) -> Any:
     """Write OBJ vertices/faces with one object group per layer."""
     meshes = _mesh_mapping(layers)
     offset = 1
@@ -151,13 +155,13 @@ def export_obj(path, layers):
     return path
 
 
-def _face_normal(a, b, c):
+def _face_normal(a: Any, b: Any, c: Any) -> Any:
     normal = np.cross(b - a, c - a)
     length = np.linalg.norm(normal)
     return normal / length if length > 0 else np.zeros(3)
 
 
-def export_stl(path, layers, binary=True):
+def export_stl(path: Any, layers: Any, binary: bool = True) -> Any:
     """Write one layer as STL; a multi-layer mapping is rejected explicitly."""
     if isinstance(layers, dict) and "vertices" not in layers:
         if len(layers) != 1:
@@ -188,7 +192,7 @@ def export_stl(path, layers, binary=True):
     return path
 
 
-def to_pyvista(layers):
+def to_pyvista(layers: Any) -> Any:
     """Return a PyVista PolyData or MultiBlock; PyVista is optional."""
     try:
         import pyvista as pv

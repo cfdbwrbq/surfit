@@ -233,8 +233,8 @@ package predates annotations and pybind11 supplies no typing information.  The
 untyped-bodied modules are turned on one at a time as annotations are added;
 ``crs.py``, ``provenance.py``, ``padding.py``, ``sections.py``,
 ``volumetrics.py``, ``ensemble.py``, ``geo.py``, ``recipe.py``,
-``cross_validation.py``, ``resolution.py``, ``benchmark.py`` and ``sampling.py``
-are the first modules with ``check_untyped_defs`` and
+``cross_validation.py``, ``resolution.py``, ``benchmark.py``, ``sampling.py``
+and ``mesh.py`` are the first modules with ``check_untyped_defs`` and
 ``disallow_untyped_defs`` enabled.  Run it with
 ``mypy src/pysurfit/python/surfit``.
 

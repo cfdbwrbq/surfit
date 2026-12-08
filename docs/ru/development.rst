@@ -234,20 +234,13 @@ script-style код. Динамические re-export фасада прове�
 ``test_public_api.py``, а не правила Ruff про undefined-name. Запуск:
 ``ruff check .``.
 
-Mypy — намеренно поэтапный каркас. Цель — Python 3.9; проверяются импорты и
-аннотированные определения, ``check_untyped_defs`` выключен, потому что пакет
-писался до аннотаций, а pybind11 не даёт типов. Модули с неаннотированными
-телами включаются по одному по мере добавления аннотаций; ``crs.py``, ``provenance.py``, ``padding.py``, ``sections.py``,
-``volumetrics.py``, ``ensemble.py``, ``geo.py``, ``recipe.py``,
-``cross_validation.py``, ``resolution.py``, ``benchmark.py``, ``sampling.py``,
-``mesh.py``, ``lcurve.py``, ``vcycle.py``, ``diagnostics.py``,
-``spatial_diagnostics.py``, ``geotiff.py``, ``tiled.py``, ``stack.py``,
-``variogram.py`` и ``regression.py`` включены с ``check_untyped_defs`` и
-``disallow_untyped_defs``. Фасад ``__init__.py``
-тоже включён с ``check_untyped_defs`` и ``disallow_untyped_defs``, но
-диагностика undefined-name и атрибутов pybind11-расширения отключена:
+Mypy нацелен на Python 3.9. У всех модулей в
+``src/pysurfit/python/surfit`` включены ``check_untyped_defs`` и
+``disallow_untyped_defs``; у фасада ``__init__.py`` дополнительно отключены
+диагностика undefined-name и атрибутов pybind11-расширения, потому что его
 командная поверхность собирается динамически, а её контракт проверяет
-``test_public_api.py``. Запуск:
+``test_public_api.py``. Типы pybind11 намеренно остаются ``Any``; стабов для
+расширения пока нет. Запуск:
 ``mypy src/pysurfit/python/surfit``.
 
 GitHub Actions вызывает ровно этот скрипт, поэтому на push выполняется то же

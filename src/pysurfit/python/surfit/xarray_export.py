@@ -4,10 +4,11 @@ xarray and zarr are not dependencies.  The Dataset is eager; Dask-backed lazy
 loading is deliberately not promised here.
 """
 
+from typing import Any
 import numpy as np
 
 
-def to_xarray(stack):
+def to_xarray(stack: Any) -> Any:
     """Return a Dataset with x/y coordinates, layers and intervals."""
     try:
         import xarray as xr
@@ -43,7 +44,7 @@ def to_xarray(stack):
     return dataset
 
 
-def to_zarr(stack, path, mode="w", **kwargs):
+def to_zarr(stack: Any, path: Any, mode: Any="w", **kwargs: Any) -> Any:
     """Write the eager Dataset to Zarr; zarr and xarray are optional."""
     try:
         import zarr  # noqa: F401

@@ -9,6 +9,7 @@ The contour computation lives in ``viewer.js``, which is also loaded by the
 tests, so it can be checked without a browser.
 """
 
+from typing import Any
 import base64
 import html
 import json
@@ -57,14 +58,14 @@ _TEMPLATE = """<!DOCTYPE html>
 """
 
 
-def _viewer_script():
+def _viewer_script() -> Any:
     here = os.path.dirname(os.path.abspath(__file__))
     path = os.path.join(here, "viewer.js")
     with open(path, encoding="utf-8") as script_file:
         return script_file.read()
 
 
-def _payload(values, extent):
+def _payload(values: Any, extent: Any) -> Any:
     """Base64 of the grid, shape checks included.
 
     Float64 keeps the page lossless; a viewer is read by eye, but a surprise in
@@ -82,8 +83,8 @@ def _payload(values, extent):
     return encoded, defined
 
 
-def render_html(values, extent, title="surfit surface", levels=12,
-                show_lines=True, size=820, d3_url=None):
+def render_html(values: Any, extent: Any, title: Any="surfit surface", levels: Any=12,
+                show_lines: Any=True, size: Any=820, d3_url: Any=None) -> Any:
     """Builds a self-contained HTML page for one grid.
 
     :param values: a ``(count_y, count_x)`` array, as returned by ``values()``
@@ -126,7 +127,7 @@ def render_html(values, extent, title="surfit surface", levels=12,
     )
 
 
-def viewer(pos=-1, **kwargs):
+def viewer(pos: Any=-1, **kwargs: Any) -> Any:
     """HTML page for a surface in memory; the last one by default.
 
     ``-1`` and any other negative index count back from the most recent
@@ -139,7 +140,7 @@ def viewer(pos=-1, **kwargs):
     return render_html(_core.surf_values(pos), _core.surf_extent(pos), **kwargs)
 
 
-def save_viewer(path, pos=-1, **kwargs):
+def save_viewer(path: Any, pos: Any=-1, **kwargs: Any) -> Any:
     """Writes the page for a surface to ``path`` and returns the path."""
     with open(path, "w", encoding="utf-8") as script_file:
         script_file.write(viewer(pos, **kwargs))

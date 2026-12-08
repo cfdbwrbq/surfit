@@ -1,5 +1,6 @@
 """Command-line entry point for recipes: ``surfit run recipe.json``."""
 
+from typing import Any
 import argparse
 import json
 import sys
@@ -10,7 +11,7 @@ import surfit
 from surfit.recipe import recipe_summary, run_recipe
 
 
-def _result_document(task, recipe):
+def _result_document(task: Any, recipe: Any) -> Any:
     grid = np.asarray(task.values(), dtype=float)
     defined = surfit.defined_mask(grid)
     finite = grid[defined]
@@ -27,12 +28,12 @@ def _result_document(task, recipe):
     return document
 
 
-def _write_json(path, document):
+def _write_json(path: Any, document: Any) -> Any:
     with open(path, "w", encoding="utf-8") as stream:
         json.dump(document, stream, indent=2)
 
 
-def _execute(args):
+def _execute(args: Any) -> Any:
     try:
         task = run_recipe(args.recipe)
     except Exception as error:
@@ -51,7 +52,7 @@ def _execute(args):
     return 0
 
 
-def main(argv=None):
+def main(argv: Any=None) -> Any:
     parser = argparse.ArgumentParser(prog="surfit")
     sub = parser.add_subparsers(dest="command", required=True)
     run = sub.add_parser("run", help="run a JSON/YAML recipe")

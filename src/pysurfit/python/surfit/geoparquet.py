@@ -5,12 +5,13 @@ The adapter is deliberately explicit: CRS mismatch raises, and unsupported
 geometry mixtures are rejected instead of being silently dropped.
 """
 
+from typing import Any
 import json
 
 import numpy as np
 
 
-def _dependencies():
+def _dependencies() -> Any:
     try:
         import pyarrow.parquet as parquet
         from shapely import wkb
@@ -20,7 +21,7 @@ def _dependencies():
     return parquet, wkb
 
 
-def _geometry_metadata(table):
+def _geometry_metadata(table: Any) -> Any:
     metadata = table.schema.metadata or {}
     raw = metadata.get(b"geo")
     if raw is None:
@@ -30,7 +31,7 @@ def _geometry_metadata(table):
     return json.loads(raw.decode("utf-8") if isinstance(raw, bytes) else raw)
 
 
-def _geometry_crs(geo):
+def _geometry_crs(geo: Any) -> Any:
     primary = geo.get("primary_column", "geometry")
     record = geo.get("columns", {}).get(primary, {})
     crs = record.get("crs")
@@ -39,14 +40,14 @@ def _geometry_crs(geo):
     return crs
 
 
-def _check_crs(task, crs):
+def _check_crs(task: Any, crs: Any) -> Any:
     target = getattr(task, "metadata", {}).get("crs")
     if crs is not None and target is not None and str(crs) != str(target):
         raise ValueError("GeoParquet CRS %s does not match task CRS %s"
                          % (crs, target))
 
 
-def _load_geometries(path):
+def _load_geometries(path: Any) -> Any:
     parquet, wkb = _dependencies()
     table = parquet.read_table(path)
     geo = _geometry_metadata(table)
@@ -66,7 +67,7 @@ def _load_geometries(path):
     return table, geometries, _geometry_crs(geo), primary
 
 
-def _kind(geometry):
+def _kind(geometry: Any) -> Any:
     name = geometry.geom_type
     if name == "Point":
         return "points"
@@ -77,7 +78,7 @@ def _kind(geometry):
     raise ValueError("unsupported GeoParquet geometry %r" % (name,))
 
 
-def _line_coordinates(geometry):
+def _line_coordinates(geometry: Any) -> Any:
     if geometry.geom_type == "LineString":
         return np.asarray([[p[0], p[1]] for p in geometry.coords])
     if geometry.geom_type == "MultiLineString":
@@ -85,7 +86,7 @@ def _line_coordinates(geometry):
     raise ValueError("expected LineString/MultiLineString")
 
 
-def _polygon_coordinates(geometry):
+def _polygon_coordinates(geometry: Any) -> Any:
     if geometry.geom_type == "Polygon":
         return np.asarray([[p[0], p[1]] for p in geometry.exterior.coords])
     if geometry.geom_type == "MultiPolygon":
@@ -93,8 +94,8 @@ def _polygon_coordinates(geometry):
     raise ValueError("expected Polygon/MultiPolygon")
 
 
-def add_geoparquet(task, path, kind="auto", name="geo", z_column=None,
-                   weight_column=None):
+def add_geoparquet(task: Any, path: Any, kind: Any="auto", name: Any="geo", z_column: Any=None,
+                   weight_column: Any=None) -> Any:
     """Add Point/LineString/Polygon GeoParquet rows to a Session."""
     table, geometries, crs, _ = _load_geometries(path)
     _check_crs(task, crs)
@@ -148,7 +149,7 @@ def add_geoparquet(task, path, kind="auto", name="geo", z_column=None,
     raise ValueError("kind must be points, curves or areas")
 
 
-def save_geoparquet(path, geometries, crs=None, columns=None):
+def save_geoparquet(path: Any, geometries: Any, crs: Any=None, columns: Any=None) -> Any:
     """Write WKB geometries and optional columns as GeoParquet."""
     try:
         import pyarrow as pa

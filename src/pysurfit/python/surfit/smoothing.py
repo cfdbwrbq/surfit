@@ -5,12 +5,13 @@ by hand.  This helper runs the same spatial CV for each candidate and returns
 the best score; it does not change the solver or claim an optimal model.
 """
 
+from typing import Any
 from surfit.cross_validation import cross_validate
 
 
-def select_parameter(build, x, y, z, parameters, weights=None, folds=4,
-                     mode="block", block=None, seed=0, metric="rmse",
-                     groups=None, n_jobs=1):
+def select_parameter(build: Any, x: Any, y: Any, z: Any, parameters: Any, weights: Any=None, folds: Any=4,
+                     mode: Any="block", block: Any=None, seed: Any=0, metric: Any="rmse",
+                     groups: Any=None, n_jobs: Any=1) -> Any:
     """Run spatial CV for each candidate and return the best parameter.
 
     ``build(parameter, train_indices, train_weights)`` must return a solved
@@ -24,7 +25,7 @@ def select_parameter(build, x, y, z, parameters, weights=None, folds=4,
         raise ValueError("only metric='rmse' is supported")
     scores = []
     for parameter in parameters:
-        def builder(train, train_weights, parameter=parameter):
+        def builder(train: Any, train_weights: Any, parameter: Any=parameter) -> Any:
             return build(parameter, train, train_weights)
 
         result = cross_validate(

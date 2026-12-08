@@ -4,6 +4,7 @@ The helper deliberately has no Python dependency: it runs ``psql`` (which
 already knows how to read ``.pgpass`` and service files), asks for the result as
 CSV, and feeds the rows through the same loader as ``pnts_read``.
 """
+from typing import Any
 import contextlib
 import csv
 import io
@@ -15,7 +16,7 @@ import tempfile
 from surfit import pnts_read  # type: ignore[attr-defined]
 
 
-def _find_psql(psql):
+def _find_psql(psql: Any) -> Any:
     executable = shutil.which(psql)
     if executable is None:
         raise RuntimeError(
@@ -23,14 +24,14 @@ def _find_psql(psql):
     return executable
 
 
-def _query_statement(query):
+def _query_statement(query: Any) -> Any:
     statement = query.strip().rstrip(";")
     if not statement:
         raise ValueError("read_postgis: the query is empty")
     return statement
 
 
-def _copy_command(statement, timeout):
+def _copy_command(statement: Any, timeout: Any) -> Any:
     timeout_ms = max(1, int(timeout)) * 1000
     return (
         "SET default_transaction_read_only = on; "
@@ -40,7 +41,7 @@ def _copy_command(statement, timeout):
     )
 
 
-def _run_psql(executable, conninfo, command, timeout):
+def _run_psql(executable: Any, conninfo: Any, command: Any, timeout: Any) -> Any:
     run_result = subprocess.run(
         [
             executable,
@@ -64,12 +65,12 @@ def _run_psql(executable, conninfo, command, timeout):
     return run_result.stdout
 
 
-def _remove(path):
+def _remove(path: Any) -> Any:
     with contextlib.suppress(OSError):
         os.unlink(path)
 
 
-def _write_points(rows):
+def _write_points(rows: Any) -> Any:
     file_handle, path = tempfile.mkstemp(prefix="surfit-postgis-", suffix=".txt")
     try:
         with os.fdopen(file_handle, "w", encoding="utf-8") as stream:
@@ -81,7 +82,7 @@ def _write_points(rows):
     return path
 
 
-def _load_points(path, name):
+def _load_points(path: Any, name: Any) -> Any:
     try:
         points = pnts_read(path, name)
     except Exception:
@@ -91,7 +92,7 @@ def _load_points(path, name):
     return points
 
 
-def read_postgis(conninfo, query, name="points", psql="psql", timeout=300):
+def read_postgis(conninfo: Any, query: Any, name: Any="points", psql: Any="psql", timeout: Any=300) -> Any:
     """Reads points from a PostgreSQL/PostGIS query into the task.
 
     ``query`` must return exactly three columns, x, y and z, in that order.  It
@@ -122,7 +123,7 @@ def read_postgis(conninfo, query, name="points", psql="psql", timeout=300):
     return _load_points(_write_points(rows), name)
 
 
-def _parse_row(number, row):
+def _parse_row(number: Any, row: Any) -> Any:
     """Converts one CSV row into a (x, y, z) float triple."""
     if len(row) != 3:
         raise ValueError(
@@ -136,7 +137,7 @@ def _parse_row(number, row):
     return point_x, point_y, point_z
 
 
-def _parse_csv(text):
+def _parse_csv(text: Any) -> Any:
     """Turns COPY's CSV output into (x, y, z) float triples."""
     rows = []
     reader = csv.reader(io.StringIO(text))

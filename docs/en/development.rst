@@ -227,21 +227,12 @@ script-style.  The facade's dynamic re-exports are covered by
 ``test_public_api.py`` rather than by Ruff's undefined-name/false-positive
 rules.  Run it with ``ruff check .``.
 
-Mypy is a deliberately incremental scaffold.  It targets Python 3.9 and checks
-imports and annotated definitions; ``check_untyped_defs`` is off because the
-package predates annotations and pybind11 supplies no typing information.  The
-untyped-bodied modules are turned on one at a time as annotations are added;
-``crs.py``, ``provenance.py``, ``padding.py``, ``sections.py``,
-``volumetrics.py``, ``ensemble.py``, ``geo.py``, ``recipe.py``,
-``cross_validation.py``, ``resolution.py``, ``benchmark.py``, ``sampling.py``,
-``mesh.py``, ``lcurve.py``, ``vcycle.py``, ``diagnostics.py``,
-``spatial_diagnostics.py``, ``geotiff.py``, ``tiled.py``, ``stack.py``,
-``variogram.py`` and ``regression.py`` have ``check_untyped_defs`` and
-``disallow_untyped_defs`` enabled.  The
-``__init__.py`` facade also has ``check_untyped_defs`` and
-``disallow_untyped_defs``, with undefined-name and extension-attribute
-diagnostics disabled because the command surface is assembled dynamically;
-``test_public_api.py`` covers that contract.  Run it with
+Mypy target Python 3.9.  Every module in ``src/pysurfit/python/surfit`` has
+``check_untyped_defs`` and ``disallow_untyped_defs`` enabled; the facade
+``__init__.py`` additionally disables undefined-name and extension-attribute
+diagnostics because its command surface is assembled dynamically, and
+``test_public_api.py`` covers that contract.  pybind11 types are deliberately
+``Any``; the extension itself still has no stub.  Run the gate with
 ``mypy src/pysurfit/python/surfit``.
 
 GitHub Actions calls exactly this script, so what runs on a push is what you can

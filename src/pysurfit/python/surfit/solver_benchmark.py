@@ -4,12 +4,13 @@ The benchmark is a decision tool, not a promise of a preconditioner.  It is
 kept separate from the solver so experiments do not change production results.
 """
 
+from typing import Any
 import statistics
 import time
 
 
-def benchmark_solvers(build, solvers=("cg", "jcg", "ssor", "jacobi", "rf"),
-                      repeats=1):
+def benchmark_solvers(build: Any, solvers: Any=("cg", "jcg", "ssor", "jacobi", "rf"),
+                      repeats: Any=1) -> Any:
     """Time fresh builds/solves for each solver name.
 
     ``build()`` must return a solved-capable Session with its grid and rules

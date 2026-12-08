@@ -143,6 +143,8 @@ def fit_variogram(lag, gamma, model="spherical", range_=None):
         error = float(np.sqrt(np.mean((fitted - gamma) ** 2)))
         if best is None or error < best[0]:
             best = (error, candidate, coefficients[0], coefficients[1], fitted)
+    if best is None:
+        raise ValueError("could not fit a variogram")
     error, candidate, nugget, sill, fitted = best
     if sill <= 0:
         sill = float(np.var(gamma)) or 1.0

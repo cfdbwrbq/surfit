@@ -186,3 +186,9 @@ check_untyped_defs = true
 [[tool.mypy.overrides]]
 module = ["surfit.stack"]
 check_untyped_defs = true
+
+# The facade re-exports compiled commands dynamically; undefined names and
+# extension attributes are covered by test_public_api.py.
+[[tool.mypy.overrides]]
+module = ["surfit"]
+check_untyped_defs = true

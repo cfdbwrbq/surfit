@@ -237,7 +237,10 @@ untyped-bodied modules are turned on one at a time as annotations are added;
 ``mesh.py``, ``lcurve.py``, ``vcycle.py``, ``diagnostics.py``,
 ``spatial_diagnostics.py`` and ``geotiff.py`` have ``check_untyped_defs`` and
 ``disallow_untyped_defs`` enabled.  ``tiled.py`` and ``stack.py`` currently get
-body checking only; their method signatures are annotated incrementally.  Run it with
+body checking only; their method signatures are annotated incrementally.  The
+``__init__.py`` facade also gets body checking, with undefined-name and
+extension-attribute diagnostics disabled because the command surface is
+assembled dynamically; ``test_public_api.py`` covers that contract.  Run it with
 ``mypy src/pysurfit/python/surfit``.
 
 GitHub Actions calls exactly this script, so what runs on a push is what you can

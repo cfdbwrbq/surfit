@@ -1,3 +1,4 @@
+# mypy: disable-error-code="name-defined,attr-defined"
 """Python interface to the surfit gridding engine.
 
 surfit computes a regular grid from scattered data (points, curves, contours,
@@ -194,11 +195,14 @@ class _BarProgress(_ProgressBase):
     def _set_description(self, text):
         """tqdm's set_description() appends ": " on top of the one the bar
         format already adds; set_description_str() does not."""
-        setter = getattr(self._bar, "set_description_str", None)
+        bar = self._bar
+        if bar is None:
+            return
+        setter = getattr(bar, "set_description_str", None)
         if setter:
             setter(text)
         else:
-            self._bar.set_description(text)
+            bar.set_description(text)
 
     def on_phase(self, number, width, height):
         if self._bar is not None:
@@ -235,7 +239,7 @@ class _LineProgress(_ProgressBase):
     def __init__(self, every=2.0, stream=None):
         self._every = every
         self._stream = stream or sys.stderr
-        self._last = 0
+        self._last = 0.0
         self._description = "gridding"
 
     def _write(self, text):
@@ -245,7 +249,7 @@ class _LineProgress(_ProgressBase):
         self._description = "phase %s %sx%s" % (number, width, height)
 
     def on_solve(self, solver, cells):
-        self._last = 0
+        self._last = 0.0
         self._description = "%s (%s cells)" % (solver, cells)
         self._write("-- %s" % self._description)
 

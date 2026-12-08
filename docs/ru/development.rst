@@ -243,7 +243,10 @@ Mypy — намеренно поэтапный каркас. Цель — Python
 ``mesh.py``, ``lcurve.py``, ``vcycle.py``, ``diagnostics.py``,
 ``spatial_diagnostics.py`` и ``geotiff.py`` включены с ``check_untyped_defs`` и
 ``disallow_untyped_defs``. ``tiled.py`` и ``stack.py`` пока проверяются только
-по телам функций; их сигнатуры аннотируются постепенно. Запуск:
+по телам функций; их сигнатуры аннотируются постепенно. Фасад ``__init__.py``
+тоже проверяется по телам, но диагностика undefined-name и атрибутов
+pybind11-расширения отключена: командная поверхность собирается динамически,
+а её контракт проверяет ``test_public_api.py``. Запуск:
 ``mypy src/pysurfit/python/surfit``.
 
 GitHub Actions вызывает ровно этот скрипт, поэтому на push выполняется то же

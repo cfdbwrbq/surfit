@@ -7,17 +7,20 @@ CI performance assertion.  ``direct`` solves each builder in a loop, while
 
 import statistics
 import time
+from collections.abc import Callable, Mapping
+from typing import Any
 
 from surfit.stack import SurfaceStack
 
 
-def _timed(function):
+def _timed(function: Callable[[], Any]) -> float:
     started = time.perf_counter()
     function()
     return time.perf_counter() - started
 
 
-def benchmark_stack(builders, repeats=3, workers=None):
+def benchmark_stack(builders: Mapping[str, Callable[[], Any]],
+                    repeats: int = 3, workers: Any = None) -> dict[str, Any]:
     """Compare direct, sequential and parallel stack solves.
 
     ``builders`` is a mapping layer name -> callable returning a Session.
@@ -28,7 +31,8 @@ def benchmark_stack(builders, repeats=3, workers=None):
         raise ValueError("builders must not be empty")
     if repeats < 1:
         raise ValueError("repeats must be positive")
-    timings = {"direct": [], "sequential": [], "parallel": []}
+    timings: dict[str, list[float]] = {
+        "direct": [], "sequential": [], "parallel": []}
     for _ in range(repeats):
         timings["direct"].append(_timed(
             lambda: [_direct(build) for build in builders.values()]))
@@ -36,11 +40,13 @@ def benchmark_stack(builders, repeats=3, workers=None):
             stack = SurfaceStack("benchmark")
             for name, build in builders.items():
                 stack.add_layer(name, build)
-            timings[mode].append(_timed(
-                lambda stack=stack, mode=mode: stack.solve(
-                    parallel=mode == "parallel", workers=workers)))
+            def run_current(stack: SurfaceStack = stack,
+                            mode: str = mode) -> Any:
+                return stack.solve(parallel=mode == "parallel", workers=workers)
+
+            timings[mode].append(_timed(run_current))
             stack.close()
-    summary = {}
+    summary: dict[str, Any] = {}
     for mode, values in timings.items():
         summary[mode] = {
             "seconds": values,
@@ -52,7 +58,7 @@ def benchmark_stack(builders, repeats=3, workers=None):
     return summary
 
 
-def _direct(build):
+def _direct(build: Callable[[], Any]) -> Any:
     task = build()
     task.solve()
     close = getattr(task, "close", None)

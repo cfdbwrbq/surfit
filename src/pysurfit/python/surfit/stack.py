@@ -8,6 +8,8 @@ otherwise, so the existing Session API remains the primitive.
 
 import time
 
+from typing import Any
+
 import numpy as np
 
 from surfit import _surfit as _core  # type: ignore[attr-defined]
@@ -259,7 +261,7 @@ class SurfaceStack:
     def _topological_order(self):
         names = self.layer_names()
         incoming = {name: 0 for name in names}
-        outgoing = {name: [] for name in names}
+        outgoing: dict[str, list[str]] = {name: [] for name in names}
         for relation in self._relations:
             upper = relation["upper"]
             lower = relation["lower"]
@@ -359,7 +361,7 @@ class SurfaceStack:
             "version": 1,
             "engine_version": engine_version(),
             "name": self._name,
-            "extent": dict(self._extent),
+            "extent": dict(self._extent) if self._extent is not None else {},
             "layers": [],
             "timings": dict(self._timings),
             "provenance": copy.deepcopy(self._provenance),
@@ -463,7 +465,7 @@ class SurfaceStack:
         mapped = []
         for index, value in enumerate(values):
             path = os.path.join(directory, "layer_%03d.dat" % index)
-            array = np.memmap(path, dtype="float64", mode="w+",
+            array: Any = np.memmap(path, dtype="float64", mode="w+",
                               shape=value.shape)
             array[:] = value
             array.flush()
@@ -497,7 +499,7 @@ class SurfaceStack:
         tasks = []
         try:
             if self._relations:
-                solved = {}
+                solved: dict[str, Any] = {}
                 result = {}
                 builders = dict(self._layers)
                 for name in self._topological_order():
@@ -783,6 +785,7 @@ class SurfaceStack:
             median = None
             median_exact = True
             if both_count:
+                assert minimum is not None and maximum is not None
                 if minimum == maximum:
                     median = minimum
                 else:

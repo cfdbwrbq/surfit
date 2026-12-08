@@ -15,6 +15,8 @@ is 8x8; increase ``inner`` or ``halo`` for small grids.
 import os
 import tempfile
 
+from typing import Any
+
 import numpy as np
 
 from surfit import UNDEF_VALUE, Session
@@ -66,7 +68,7 @@ def solve_point_tiles(x, y, z, extent, step, inner=256, halo=32,
     os.makedirs(parent, exist_ok=True)
     if os.path.exists(memmap_path):
         os.remove(memmap_path)
-    values = np.memmap(memmap_path, dtype="float64", mode="w+",
+    values: Any = np.memmap(memmap_path, dtype="float64", mode="w+",
                        shape=(ny, nx))
     values[:] = UNDEF_VALUE
     values.flush()
@@ -202,7 +204,7 @@ def solve_tiled(build_tile, extent, step, inner=256, halo=32,
     os.makedirs(parent, exist_ok=True)
     if os.path.exists(memmap_path):
         os.remove(memmap_path)
-    values = np.memmap(memmap_path, dtype="float64", mode="w+",
+    values: Any = np.memmap(memmap_path, dtype="float64", mode="w+",
                        shape=(ny, nx))
     values[:] = UNDEF_VALUE
     values.flush()

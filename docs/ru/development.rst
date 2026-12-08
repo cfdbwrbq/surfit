@@ -241,8 +241,9 @@ Mypy — намеренно поэтапный каркас. Цель — Python
 ``volumetrics.py``, ``ensemble.py``, ``geo.py``, ``recipe.py``,
 ``cross_validation.py``, ``resolution.py``, ``benchmark.py``, ``sampling.py``,
 ``mesh.py``, ``lcurve.py``, ``vcycle.py``, ``diagnostics.py``,
-``spatial_diagnostics.py`` и ``geotiff.py`` — первые модули с
-``check_untyped_defs`` и ``disallow_untyped_defs``. Запуск:
+``spatial_diagnostics.py`` и ``geotiff.py`` включены с ``check_untyped_defs`` и
+``disallow_untyped_defs``. ``tiled.py`` и ``stack.py`` пока проверяются только
+по телам функций; их сигнатуры аннотируются постепенно. Запуск:
 ``mypy src/pysurfit/python/surfit``.
 
 GitHub Actions вызывает ровно этот скрипт, поэтому на push выполняется то же

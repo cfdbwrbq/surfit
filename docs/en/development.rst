@@ -199,6 +199,17 @@ of the pattern.  Tcl's answer there depended on the memory after the string
 (``string match {a[b} {ab}`` returned 1 on its own and 0 once another string had
 been allocated after it), so the local matcher does not copy that behaviour.
 
+Pytest adapter
+--------------
+
+``ci/pytest_scripts.py`` collects every executable ``test_*.py`` script and
+runs it in its own subprocess.  The scripts remain standalone programs; pytest
+adds filtering, markers (``slow``, ``integration``, ``optional``), durations
+and a JUnit report, without importing the test modules.  Use
+``ci/check-pytest.sh`` for the report and ``ci/check.sh`` for the authoritative
+full gate.  The adapter writes ``build-ci/junit.xml``; CI uploads it as an
+artifact.
+
 Continuous integration
 ----------------------
 

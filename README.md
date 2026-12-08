@@ -233,8 +233,11 @@ order and degenerate inputs. The optional Tcl front end was removed in 3.8;
 # Fast self-check: docs, skills, Python API
 python3 ci/selfcheck.py
 
-# Full gate: tests, realworld traces, examples, docs, wheel smoke test
+# Full gate: pytest adapter, realworld traces, examples, docs, wheel smoke test
 ci/check.sh
+
+# Pytest/JUnit report over the executable test scripts
+ci/check-pytest.sh
 
 # ASan + UBSan in a separate build
 ci/check-sanitizers.sh

@@ -6,10 +6,13 @@ result back to the area of interest.  These helpers expand an extent and crop
 an array without changing the engine's rule model.
 """
 
+from collections.abc import Mapping
+from typing import Any
+
 import numpy as np
 
 
-def _extent(extent):
+def _extent(extent: Mapping[str, Any]) -> dict[str, Any]:
     required = ("min_x", "max_x", "min_y", "max_y", "step_x", "step_y",
                 "count_x", "count_y")
     missing = [name for name in required if name not in extent]
@@ -18,7 +21,8 @@ def _extent(extent):
     return dict(extent)
 
 
-def pad_extent(extent, margin=0.0, percent=0.0):
+def pad_extent(extent: Mapping[str, Any], margin: float = 0.0,
+               percent: float = 0.0) -> dict[str, Any]:
     """Expand an extent by a coordinate margin and/or a percentage of its span.
 
     The node spacing is preserved.  The returned ``max_x``/``max_y`` are
@@ -47,7 +51,8 @@ def pad_extent(extent, margin=0.0, percent=0.0):
     return result
 
 
-def crop_surface(values, extent, bounds):
+def crop_surface(values: Any, extent: Mapping[str, Any],
+                 bounds: Mapping[str, Any]) -> tuple[Any, dict[str, Any]]:
     """Crop ``values`` to ``bounds`` and return ``(values, extent)``.
 
     ``bounds`` is a mapping with ``min_x/max_x/min_y/max_y``.  The bounds must

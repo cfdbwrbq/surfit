@@ -231,7 +231,7 @@ Mypy is a deliberately incremental scaffold.  It targets Python 3.9 and checks
 imports and annotated definitions; ``check_untyped_defs`` is off because the
 package predates annotations and pybind11 supplies no typing information.  The
 untyped-bodied modules are turned on one at a time as annotations are added;
-``crs.py`` and ``provenance.py`` are the first modules with
+``crs.py``, ``provenance.py`` and ``padding.py`` are the first modules with
 ``check_untyped_defs`` and ``disallow_untyped_defs`` enabled.  Run it with
 ``mypy src/pysurfit/python/surfit``.
 

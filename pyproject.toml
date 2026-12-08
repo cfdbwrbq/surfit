@@ -95,3 +95,7 @@ disallow_untyped_defs = true
 [mypy-surfit.provenance]
 check_untyped_defs = true
 disallow_untyped_defs = true
+
+[mypy-surfit.padding]
+check_untyped_defs = true
+disallow_untyped_defs = true

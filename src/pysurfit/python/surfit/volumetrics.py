@@ -6,15 +6,18 @@ the errors are spatially correlated.  ``volume_between`` is deterministic;
 by the caller.  Do not sum per-cell interval bounds and call it a volume range.
 """
 
+from typing import Any
+
 import numpy as np
 
 
-def cell_area(extent):
+def cell_area(extent: Any) -> float:
     """Area of one grid cell."""
     return float(extent["step_x"]) * float(extent["step_y"])
 
 
-def volume_between(upper, lower, extent, mask=None, contact=None):
+def volume_between(upper: Any, lower: Any, extent: Any, mask: Any = None,
+                   contact: Any = None) -> dict[str, Any]:
     """Volume between two surfaces (or a surface and a contact level).
 
     Only cells where both values are finite and ``mask`` is true contribute.
@@ -54,7 +57,8 @@ def volume_between(upper, lower, extent, mask=None, contact=None):
     }
 
 
-def volume_percentiles(volumes, levels=(10, 50, 90)):
+def volume_percentiles(volumes: Any,
+                       levels: Any = (10, 50, 90)) -> dict[str, Any]:
     """Percentiles of an ensemble of coherent volume realizations."""
     volumes = np.asarray(volumes, dtype=float).ravel()
     volumes = volumes[np.isfinite(volumes)]
@@ -69,8 +73,9 @@ def volume_percentiles(volumes, levels=(10, 50, 90)):
     return result
 
 
-def volume_ensemble(upper_fields, lower_fields, extent, mask=None,
-                    contact=None, levels=(10, 50, 90)):
+def volume_ensemble(upper_fields: Any, lower_fields: Any, extent: Any,
+                    mask: Any = None, contact: Any = None,
+                    levels: Any = (10, 50, 90)) -> dict[str, Any]:
     """Volumes from coherent realizations, then P10/P50/P90.
 
     ``upper_fields`` and ``lower_fields`` are equal-length sequences of
@@ -93,7 +98,8 @@ def volume_ensemble(upper_fields, lower_fields, extent, mask=None,
     return result
 
 
-def stack_volume(stack, upper, lower=None, contact=None, mask=None):
+def stack_volume(stack: Any, upper: Any, lower: Any = None,
+                 contact: Any = None, mask: Any = None) -> dict[str, Any]:
     """Volume between two named stack layers, or to a contact level."""
     upper_values = stack.values(upper)
     if contact is not None:

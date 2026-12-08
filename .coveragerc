@@ -1,0 +1,13 @@
+[run]
+source = build-ci/bin/surfit
+parallel = True
+branch = False
+
+[paths]
+source =
+    build-ci/bin/surfit
+    src/pysurfit/python/surfit
+
+[report]
+show_missing = True
+skip_empty = True

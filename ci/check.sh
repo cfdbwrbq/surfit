@@ -67,9 +67,8 @@ run golden "$PYTHON" "$TESTS/run_golden.py"
 step "fuzzing malformed input files"
 run fuzz "$PYTHON" "$TESTS/fuzz_loaders.py" --cases 24
 
-step "test scripts through pytest"
-run pytest "$PYTHON" -m pytest -q "$HERE/ci/pytest_scripts.py" \
-    --junitxml="$BUILD/junit.xml"
+step "test scripts through pytest with coverage"
+run coverage "$HERE/ci/check-coverage.sh"
 
 step "quality workflow example"
 run quality-example "$PYTHON" "$HERE/examples/python/quality_workflow.py"

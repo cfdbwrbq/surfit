@@ -239,6 +239,9 @@ ci/check.sh
 # Pytest/JUnit report over the executable test scripts
 ci/check-pytest.sh
 
+# Same run with coverage.xml / junit.xml (coverage baseline)
+ci/check-coverage.sh
+
 # ASan + UBSan in a separate build
 ci/check-sanitizers.sh
 

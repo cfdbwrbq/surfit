@@ -7,6 +7,7 @@ case raises instead of silently dropping the CRS.
 """
 
 import os
+from typing import Any
 
 import numpy as np
 
@@ -14,7 +15,7 @@ from surfit import UNDEF_VALUE
 from surfit.provenance import engine_version
 
 
-def _extent_geotransform(extent):
+def _extent_geotransform(extent: Any) -> Any:
     return (
         float(extent["min_x"]) - float(extent["step_x"]) / 2.0,
         float(extent["step_x"]), 0.0,
@@ -23,7 +24,8 @@ def _extent_geotransform(extent):
     )
 
 
-def _extent_from_transform(transform, count_y, count_x):
+def _extent_from_transform(transform: Any, count_y: int,
+                           count_x: int) -> dict[str, Any]:
     step_x = float(transform[1])
     step_y = abs(float(transform[5]))
     x_min = float(transform[0]) + step_x / 2.0
@@ -44,7 +46,7 @@ def _extent_from_transform(transform, count_y, count_x):
     }
 
 
-def _save_tifffile(path, values, extent, nodata):
+def _save_tifffile(path: Any, values: Any, extent: Any, nodata: Any) -> Any:
     try:
         import tifffile
     except ImportError as error:
@@ -61,7 +63,7 @@ def _save_tifffile(path, values, extent, nodata):
     return path
 
 
-def _read_tifffile(path, band):
+def _read_tifffile(path: Any, band: int) -> dict[str, Any]:
     try:
         import tifffile
     except ImportError as error:
@@ -88,8 +90,9 @@ def _read_tifffile(path, band):
             "nodata": missing}
 
 
-def save_geotiff(path, values, extent, crs=None, nodata=None, metadata=None,
-                 cog=False):
+def save_geotiff(path: Any, values: Any, extent: Any, crs: Any = None,
+                 nodata: Any = None, metadata: Any = None,
+                 cog: bool = False) -> Any:
     """Write a (count_y, count_x) grid as a north-up GeoTIFF.
 
     GDAL is used when available; ``tifffile`` is the fallback for pixels and
@@ -137,14 +140,15 @@ def save_geotiff(path, values, extent, crs=None, nodata=None, metadata=None,
     band.SetNoDataValue(float(UNDEF_VALUE if nodata is None else nodata))
     dataset.FlushCache()
     dataset = None
-    if cog:
+    if temporary is not None:
         gdal.Translate(path, temporary, format="COG",
                        creationOptions=["COMPRESS=DEFLATE"])
         os.unlink(temporary)
     return path
 
 
-def _rotated_target(transform, width, height, step_x, step_y):
+def _rotated_target(transform: Any, width: int, height: int, step_x: Any,
+                    step_y: Any) -> dict[str, Any]:
     corners = []
     for px, py in ((0, 0), (width, 0), (0, height), (width, height)):
         corners.append((transform[0] + px * transform[1] + py * transform[2],
@@ -167,7 +171,7 @@ def _rotated_target(transform, width, height, step_x, step_y):
     }
 
 
-def _validate_target(extent):
+def _validate_target(extent: Any) -> dict[str, Any]:
     required = ("min_x", "max_x", "min_y", "max_y",
                 "step_x", "step_y", "count_x", "count_y")
     missing = [key for key in required if key not in extent]
@@ -178,7 +182,8 @@ def _validate_target(extent):
     return dict(extent)
 
 
-def _warp_rotated(dataset, band, target, resample, nodata):
+def _warp_rotated(dataset: Any, band: int, target: Any, resample: str,
+                  nodata: Any) -> tuple[Any, Any, Any]:
     from osgeo import gdal
 
     count_x = int(target["count_x"])
@@ -210,8 +215,9 @@ def _warp_rotated(dataset, band, target, resample, nodata):
     return values, target, missing
 
 
-def read_geotiff(path, band=1, nodata=None, target_extent=None,
-                 resample="bilinear"):
+def read_geotiff(path: Any, band: int = 1, nodata: Any = None,
+                 target_extent: Any = None,
+                 resample: str = "bilinear") -> dict[str, Any]:
     """Read one north-up GeoTIFF band into a surfit grid.
 
     GDAL is preferred; ``tifffile`` is a fallback for north-up pixel data and
@@ -273,7 +279,8 @@ def read_geotiff(path, band=1, nodata=None, target_extent=None,
             "resampling": None}
 
 
-def save_geotiff_stack(directory, layers, extent, crs=None, nodata=None):
+def save_geotiff_stack(directory: Any, layers: Any, extent: Any,
+                       crs: Any = None, nodata: Any = None) -> dict[str, Any]:
     """Write named layers as individual GeoTIFFs plus a JSON manifest."""
     import json
 
@@ -292,8 +299,9 @@ def save_geotiff_stack(directory, layers, extent, crs=None, nodata=None):
     return document
 
 
-def save_geotiff_bands(path, layers, extent, crs=None, nodata=None,
-                       metadata=None, cog=False):
+def save_geotiff_bands(path: Any, layers: Any, extent: Any, crs: Any = None,
+                       nodata: Any = None, metadata: Any = None,
+                       cog: bool = False) -> Any:
     """Write several layers as bands of one GeoTIFF.
 
     Band descriptions preserve layer names.  The function needs GDAL; it is
@@ -326,7 +334,7 @@ def save_geotiff_bands(path, layers, extent, crs=None, nodata=None,
         band.SetNoDataValue(float(UNDEF_VALUE if nodata is None else nodata))
     dataset.FlushCache()
     dataset = None
-    if cog:
+    if temporary is not None:
         gdal.Translate(path, temporary, format="COG",
                        creationOptions=["COMPRESS=DEFLATE"])
         os.unlink(temporary)

@@ -31,7 +31,7 @@ import time
 
 import numpy as np
 
-from surfit import _surfit as _core
+from surfit import _surfit as _core  # type: ignore[attr-defined]
 from surfit._viewer import render_html, save_viewer, viewer
 
 #: Undefined grid nodes carry FLT_MAX, the core's `undef_value`.

@@ -12,7 +12,7 @@ import shutil
 import subprocess
 import tempfile
 
-from surfit import pnts_read
+from surfit import pnts_read  # type: ignore[attr-defined]
 
 
 def _find_psql(psql):

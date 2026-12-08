@@ -13,7 +13,7 @@ def _load(path):
     suffix = os.path.splitext(path)[1].lower()
     if suffix in (".yaml", ".yml"):
         try:
-            import yaml
+            import yaml  # type: ignore[import-untyped]
         except ImportError as error:
             raise ImportError("YAML recipes need PyYAML") from error
         with open(path, encoding="utf-8") as stream:

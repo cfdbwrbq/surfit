@@ -14,7 +14,7 @@ interpolation.
 
 import numpy as np
 
-from surfit import _surfit as _core
+from surfit import _surfit as _core  # type: ignore[attr-defined]
 from surfit.provenance import build_provenance
 
 _UNDEF = float(np.finfo(np.float32).max)

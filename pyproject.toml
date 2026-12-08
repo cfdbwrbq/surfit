@@ -70,3 +70,19 @@ ignore = []
 
 [tool.ruff.lint.per-file-ignores]
 "src/pysurfit/python/surfit/__init__.py" = ["F401", "F821"]
+
+[tool.mypy]
+python_version = "3.9"
+# pybind11 supplies no typing information; the imported names are checked by
+# test_public_api.py instead.
+ignore_missing_imports = true
+# The package predates annotations.  Turn this on per module as annotations
+# are added; checking every untyped body at once is too noisy to be useful.
+check_untyped_defs = false
+exclude = [
+    "^build",
+    "^docs/_build",
+    "^examples/python",
+    "^src/pysurfit/tests",
+    "^workbench",
+]

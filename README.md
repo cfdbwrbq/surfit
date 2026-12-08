@@ -239,8 +239,9 @@ ci/check.sh
 # ASan + UBSan in a separate build
 ci/check-sanitizers.sh
 
-# Python lint (Ruff, no formatter)
+# Python lint and the incremental type-check scaffold
 ruff check .
+mypy src/pysurfit/python/surfit
 ```
 
 ## License

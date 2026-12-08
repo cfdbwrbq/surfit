@@ -14,7 +14,7 @@ variogram range when one is available; a block smaller than the range leaks.
 
 import numpy as np
 
-from surfit import _surfit as _core
+from surfit import _surfit as _core  # type: ignore[attr-defined]
 from surfit.diagnostics import point_residuals
 
 

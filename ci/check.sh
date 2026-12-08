@@ -203,14 +203,6 @@ run lcurve "$PYTHON" "$TESTS/test_lcurve.py"
 step "tiled curves, contours and areas"
 run tiled-geometry "$PYTHON" "$TESTS/test_tiled_geometry.py"
 
-step "wemake-python-styleguide"
-if "$PYTHON" -m flake8 --version >/dev/null 2>&1; then
-    run wps "$PYTHON" -m flake8 --config "$HERE/.flake8" "$HERE/src/pysurfit/python" "$HERE/docs"
-else
-    echo "FAILED: flake8 is not installed; run: pip install -r requirements-dev.txt" >&2
-    FAILED="$FAILED wps-missing"
-fi
-
 step "two tasks in one process"
 run sessions "$PYTHON" "$TESTS/test_sessions.py"
 

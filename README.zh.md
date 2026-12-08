@@ -185,10 +185,6 @@ print(grid.shape, np.nanmin(grid), np.nanmax(grid))
 
 ## 实现细节
 
-WPS 使用 `.flake8` 中列出的逐文件例外运行；这是项目的 lint 策略，不代表
-100% 符合 WPS。
-
-
 引擎是 C++（2002–2015），由 Python 包驱动。核心是 CMOFS：有序泛函、约束的惩罚项迭代，以及 8×8 多重网格逐级加密。求解器可选 `cg`、`jcg`、`rf`、`jacobi`、`ssor`；`tol` 是步长容差，不是保证的误差界。
 
 测试套件运行 Python 测试和 Python 示例，对照 3.7.2 记录的 golden 轨迹（包括真实数据案例），并做一组物理/不变量检查：平移、旋转、线性场、点序和退化输入。可选 Tcl 前端已在 3.8 移除；3.7.x 是最后一条提供它的支持线。
@@ -197,7 +193,7 @@ WPS 使用 `.flake8` 中列出的逐文件例外运行；这是项目的 lint �
 # 快速自检：文档、skills、Python API
 python3 ci/selfcheck.py
 
-# 完整门禁：测试、示例、文档、WPS、wheel 冒烟测试
+# 完整门禁：测试、示例、文档、wheel 冒烟测试
 ci/check.sh
 ```
 

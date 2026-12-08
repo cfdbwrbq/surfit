@@ -218,10 +218,6 @@ checked for structural parity by `docs/check_docs.py`.
 
 ## Under the hood
 
-WPS runs with the explicit per-file exceptions in `.flake8`; it is a
-project lint policy, not a claim of 100% WPS compliance.
-
-
 The C++ engine (2002–2015) is driven by the Python package. It uses CMOFS:
 ordered functionals, a penalty loop for constraints, and an 8×8 multilevel
 ladder. The solver is `cg`, `jcg`, `rf`, `jacobi` or `ssor`; `tol` is a step
@@ -237,7 +233,7 @@ order and degenerate inputs. The optional Tcl front end was removed in 3.8;
 # Fast self-check: docs, skills, Python API
 python3 ci/selfcheck.py
 
-# Full gate: tests, realworld traces, examples, docs, WPS, wheel smoke test
+# Full gate: tests, realworld traces, examples, docs, wheel smoke test
 ci/check.sh
 
 # ASan + UBSan in a separate build

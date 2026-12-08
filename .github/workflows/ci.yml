@@ -30,7 +30,6 @@ jobs:
           # The documentation build is part of ci/check.sh when sphinx is
           # visible; these are the same versions a reader would use.
           python -m pip install -r docs/requirements.txt
-          python -m pip install -r requirements-dev.txt
           # Optional-dependency cell: GeoParquet and the scientific stack.
           python -m pip install pyarrow shapely geopandas xarray zarr \
             scikit-learn

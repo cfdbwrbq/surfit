@@ -8,14 +8,14 @@ version = "3.8.1"
 description = "Gridding and contouring engine: regular grids from scattered data under gridding rules"
 readme = "README.md"
 requires-python = ">=3.9"
-license = { text = "GPL-2.0-only" }
+license = "GPL-2.0-only"
+license-files = ["LICENSE", "THIRD_PARTY_LICENSES.md"]
 authors = [
     { name = "M. V. Dmitrievsky" },
     { name = "V. N. Kutrunov" },
 ]
 dependencies = ["numpy>=1.20"]
 classifiers = [
-    "License :: OSI Approved :: GNU General Public License v2 (GPLv2)",
     "Programming Language :: C++",
     "Programming Language :: Python :: 3",
     "Topic :: Scientific/Engineering",

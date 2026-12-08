@@ -8,7 +8,6 @@ the theme's locale widget switches between the two roots;
 Build both languages with ``docs/build.sh``.
 """
 
-import os
 from types import MappingProxyType
 
 _SURFIT = "surfit"

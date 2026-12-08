@@ -219,6 +219,14 @@ trip ASan's ``__cxa_throw`` interceptor.  TSan is not part of CI: the system Pyt
 instrumented, and on current kernels it needs a separate build with ASLR
 disabled (``setarch -R``); it is a manual diagnostic, not a stable gate.
 
+Python lint is a separate, fast job: Ruff with the narrow rule set
+``E4,E7,E9,F,B`` from ``pyproject.toml``.  It checks the Python package and the
+documentation helpers; ``workbench``, ``examples/python`` and the test scripts
+are excluded because they are separate applications or deliberately
+script-style.  The facade's dynamic re-exports are covered by
+``test_public_api.py`` rather than by Ruff's undefined-name/false-positive
+rules.  Run it with ``ruff check .``.
+
 GitHub Actions calls exactly this script, so what runs on a push is what you can
 run locally. Windows and MSVC are not covered.
 

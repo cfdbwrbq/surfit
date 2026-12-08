@@ -5,8 +5,6 @@ by hand.  This helper runs the same spatial CV for each candidate and returns
 the best score; it does not change the solver or claim an optimal model.
 """
 
-import numpy as np
-
 from surfit.cross_validation import cross_validate
 
 

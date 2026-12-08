@@ -238,6 +238,9 @@ ci/check.sh
 
 # ASan + UBSan in a separate build
 ci/check-sanitizers.sh
+
+# Python lint (Ruff, no formatter)
+ruff check .
 ```
 
 ## License

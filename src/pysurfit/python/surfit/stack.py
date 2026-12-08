@@ -528,7 +528,7 @@ class SurfaceStack:
                 tasks = [result[name][0] for name, _ in self._layers]
                 values = [result[name][1] for name, _ in self._layers]
                 extent = result[self._layers[-1][0]][2]
-                for (name, _), value, layer_extent in zip(
+                for (name, _), _value, layer_extent in zip(
                         self._layers, values,
                         [result[n][2] for n, _ in self._layers]):
                     if not _same_extent(extent, layer_extent):

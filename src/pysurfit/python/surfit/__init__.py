@@ -178,10 +178,10 @@ class _BarProgress(_ProgressBase):
     def _open(self):
         try:
             import tqdm as tqdm_module
-        except ImportError:
+        except ImportError as error:
             raise ImportError(
                 "progress(style='bar') needs tqdm; install it with "
-                "`pip install surfit[progress]` or `pip install tqdm`")
+                "`pip install surfit[progress]` or `pip install tqdm`") from error
         self._bar = tqdm_module.tqdm(
             unit="iter", desc="gridding", disable=self._disable,
             dynamic_ncols=True, **self._tqdm_kwargs)

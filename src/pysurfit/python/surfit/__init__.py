@@ -29,6 +29,7 @@ import re
 import sys
 import threading
 import time
+from typing import Any
 
 import numpy as np
 
@@ -51,13 +52,13 @@ _STRICT_RULES = frozenset((
 ))
 
 
-def defined_mask(values_array):
+def defined_mask(values_array: Any) -> Any:
     """Boolean mask that is True where `values_array` holds a defined number."""
     return ~np.isclose(values_array, UNDEF_VALUE, rtol=_DEFAULT_RTOL)
 
 
 @contextlib.contextmanager
-def serial_threads():
+def serial_threads() -> Any:
     """Temporarily force the current task's worker pool to one worker.
 
     The pool belongs to the installed task, so this only limits the task this
@@ -72,12 +73,12 @@ def serial_threads():
         init_threads(previous)
 
 
-def surf_names():
+def surf_names() -> Any:
     """Names of all surfaces currently in memory."""
     return [_core.surf_name_at(pos) for pos in range(_core.surf_count())]
 
 
-def surf_index(pattern=_ANY):
+def surf_index(pattern: Any=_ANY) -> Any:
     """Index of the first surface matching a shell-style pattern, or -1.
 
     Objects are selected by name with wildcards, as in the engine commands.
@@ -88,7 +89,7 @@ def surf_index(pattern=_ANY):
     return -1
 
 
-def values(pattern=None):
+def values(pattern: Any=None) -> Any:
     """Values of a surface, as a (count_y, count_x) float64 array.
 
     Without a pattern this is the most recently created surface, which is the
@@ -119,37 +120,37 @@ class _ProgressBase:
     _solver_re = re.compile(r"^([A-Za-z0-9_]+): \((\d+)\)")
     _iteration_re = re.compile(r"iter\s*:\s*(\d+).*?error\s*:\s*([0-9eE.+-]+)")
 
-    def __enter__(self):
+    def __enter__(self: Any) -> Any:
         self._open()
         _core.set_log_handler(self._observe)
         return self
 
-    def __exit__(self, *exc_info):
+    def __exit__(self: Any, *exc_info: Any) -> None:
         _core.clear_log_handler()
         self._close()
-        return False
+        return None
 
-    def _open(self):
+    def _open(self: Any) -> None:
         """Starts the display; subclasses must implement it."""
         raise NotImplementedError
 
-    def _close(self):
+    def _close(self: Any) -> None:
         """Stops the display; subclasses must implement it."""
         raise NotImplementedError
 
-    def on_phase(self, number, width, height):
+    def on_phase(self: Any, number: Any, width: Any, height: Any) -> Any:
         """The outer loop moved to a finer grid."""
 
-    def on_solve(self, solver, cells):
+    def on_solve(self: Any, solver: Any, cells: Any) -> Any:
         """A new linear system is being solved."""
 
-    def on_iteration(self, step, error):
+    def on_iteration(self: Any, step: Any, error: Any) -> Any:
         """The solver finished another iteration."""
 
-    def on_message(self, text):
+    def on_message(self: Any, text: Any) -> Any:
         """Any other message from the engine."""
 
-    def _observe(self, level, message):
+    def _observe(self: Any, level: Any, message: Any) -> Any:
         text = message.strip()
         if not text:
             return
@@ -171,12 +172,12 @@ class _ProgressBase:
 class _BarProgress(_ProgressBase):
     """Draws the events as a tqdm bar on stderr."""
 
-    def __init__(self, disable=False, **tqdm_kwargs):
+    def __init__(self: Any, disable: Any=False, **tqdm_kwargs: Any) -> None:
         self._disable = disable
         self._tqdm_kwargs = tqdm_kwargs
         self._bar = None
 
-    def _open(self):
+    def _open(self: Any) -> None:
         try:
             import tqdm as tqdm_module
         except ImportError as error:
@@ -187,12 +188,12 @@ class _BarProgress(_ProgressBase):
             unit="iter", desc="gridding", disable=self._disable,
             dynamic_ncols=True, **self._tqdm_kwargs)
 
-    def _close(self):
+    def _close(self: Any) -> None:
         if self._bar is not None:
             self._bar.close()
             self._bar = None
 
-    def _set_description(self, text):
+    def _set_description(self: Any, text: Any) -> Any:
         """tqdm's set_description() appends ": " on top of the one the bar
         format already adds; set_description_str() does not."""
         bar = self._bar
@@ -204,16 +205,16 @@ class _BarProgress(_ProgressBase):
         else:
             bar.set_description(text)
 
-    def on_phase(self, number, width, height):
+    def on_phase(self: Any, number: Any, width: Any, height: Any) -> Any:
         if self._bar is not None:
             self._set_description("phase %s %sx%s" % (number, width, height))
 
-    def on_solve(self, solver, cells):
+    def on_solve(self: Any, solver: Any, cells: Any) -> Any:
         if self._bar is not None:
             self._bar.reset()
             self._set_description("%s (%s cells)" % (solver, cells))
 
-    def on_iteration(self, step, error):
+    def on_iteration(self: Any, step: Any, error: Any) -> Any:
         if self._bar is None:
             return
         if step > self._bar.n:
@@ -230,30 +231,30 @@ class _LineProgress(_ProgressBase):
     One line per event survives intact.
     """
 
-    def _open(self):
+    def _open(self: Any) -> None:
         """No resources to open for a line-oriented display."""
 
-    def _close(self):
+    def _close(self: Any) -> None:
         """No resources to close for a line-oriented display."""
 
-    def __init__(self, every=2.0, stream=None):
+    def __init__(self: Any, every: Any=2.0, stream: Any=None) -> None:
         self._every = every
         self._stream = stream or sys.stderr
         self._last = 0.0
         self._description = "gridding"
 
-    def _write(self, text):
+    def _write(self: Any, text: Any) -> Any:
         print(text, file=self._stream, flush=True)
 
-    def on_phase(self, number, width, height):
+    def on_phase(self: Any, number: Any, width: Any, height: Any) -> Any:
         self._description = "phase %s %sx%s" % (number, width, height)
 
-    def on_solve(self, solver, cells):
+    def on_solve(self: Any, solver: Any, cells: Any) -> Any:
         self._last = 0.0
         self._description = "%s (%s cells)" % (solver, cells)
         self._write("-- %s" % self._description)
 
-    def on_iteration(self, step, error):
+    def on_iteration(self: Any, step: Any, error: Any) -> Any:
         now = time.monotonic()
         if step > 1 and now - self._last < self._every:
             return
@@ -262,7 +263,7 @@ class _LineProgress(_ProgressBase):
                     % (self._description, step, error))
 
 
-def progress(disable=False, style=None, **tqdm_kwargs):
+def progress(disable: Any=False, style: Any=None, **tqdm_kwargs: Any) -> Any:
     """Context manager reporting the solver's progress.
 
     ::
@@ -327,8 +328,8 @@ class Session:
     one thread uses it.
     """
 
-    def __init__(self, map_name="map", tol=None, metadata=None, strict=False,
-                 serial=False):
+    def __init__(self: Any, map_name: Any="map", tol: Any=None, metadata: Any=None, strict: Any=False,
+                 serial: Any=False) -> None:
         self._map_name = map_name
         self._metadata = dict(metadata or {})
         self._strict = bool(strict)
@@ -350,16 +351,16 @@ class Session:
             _core.state_store()
 
     @property
-    def metadata(self):
+    def metadata(self: Any) -> Any:
         """A copy of the task's provenance metadata."""
         return dict(self._metadata)
 
-    def set_metadata(self, **values):
+    def set_metadata(self: Any, **values: Any) -> Any:
         """Adds CRS, units, source or other provenance fields."""
         self._metadata.update(values)
         return self.metadata
 
-    def save_metadata(self, path):
+    def save_metadata(self: Any, path: Any) -> Any:
         """Writes the metadata as JSON next to the saved surface."""
         import json
 
@@ -373,7 +374,7 @@ class Session:
             stream.write("\n")
         return path
 
-    def _activate(self):
+    def _activate(self: Any) -> Any:
         """Makes this task's state and DEM container the active ones."""
         state = getattr(self, "_state", 0)
         if state:
@@ -382,7 +383,7 @@ class Session:
         if globe:
             _core.globe_state_install(globe)
 
-    def _call(self, target, *args, **kwargs):
+    def _call(self: Any, target: Any, *args: Any, **kwargs: Any) -> Any:
         with self._lock:
             self._activate()
             result = target(*args, **kwargs)
@@ -392,7 +393,7 @@ class Session:
             raise ValueError("%s matched no data" % target.__name__)
         return result
 
-    def close(self):
+    def close(self: Any) -> Any:
         """Frees this task's state and everything it holds.
 
         The rules are freed before the DEMs: a DEM rule keeps a pointer to its
@@ -412,36 +413,36 @@ class Session:
                 _core.globe_state_release(globe)
                 self._globe = 0
 
-    def __enter__(self):
+    def __enter__(self: Any) -> Any:
         with self._lock:
             self._activate()
         return self
 
-    def __exit__(self, *exc_info):
+    def __exit__(self: Any, *exc_info: Any) -> None:
         with self._lock:
             self._activate()
             clear_data()
             _core.state_store()
-        return False
+        return None
 
-    def __del__(self):
+    def __del__(self: Any) -> None:
         try:
             self.close()
         except Exception:  # noqa: BLE001 - never raise from a destructor
             return
 
-    def add_points(self, x, y, z, weights=None, name="points"):
+    def add_points(self: Any, x: Any, y: Any, z: Any, weights: Any=None, name: Any="points") -> Any:
         """Register points from arrays without an intermediate user file."""
         result = _core.add_points_array(x, y, z, name)
         if weights is not None:
             pnts_set_weights(name, list(weights))
         return result
 
-    def add_gradient_points(self, x, y, gx, gy, name="gradient_points"):
+    def add_gradient_points(self: Any, x: Any, y: Any, gx: Any, gy: Any, name: Any="gradient_points") -> Any:
         """Register points with local dZ/dx and dZ/dy."""
         return _core.add_gradient_points_array(x, y, gx, gy, name)
 
-    def add_dip_points(self, x, y, dip, azimuth, name="dip_points"):
+    def add_dip_points(self: Any, x: Any, y: Any, dip: Any, azimuth: Any, name: Any="dip_points") -> Any:
         """Register dip (degrees) and azimuth (degrees clockwise from +Y).
 
         The components are ``gx = tan(dip)*sin(azimuth)`` and
@@ -457,23 +458,23 @@ class Session:
         gy = tangent * np.cos(np.deg2rad(azimuth))
         return self.add_gradient_points(x, y, gx, gy, name=name)
 
-    def add_curves(self, x, y, name="curves"):
+    def add_curves(self: Any, x: Any, y: Any, name: Any="curves") -> Any:
         """Register a 2D polyline from arrays."""
         return _core.add_curves_array(x, y, name)
 
-    def add_areas(self, x, y, name="areas"):
+    def add_areas(self: Any, x: Any, y: Any, name: Any="areas") -> Any:
         """Register one polygon from arrays."""
         return _core.add_areas_array(x, y, name)
 
-    def add_contours(self, x, y, z, name="contours"):
+    def add_contours(self: Any, x: Any, y: Any, z: Any, name: Any="contours") -> Any:
         """Register a 3D contour polyline from arrays."""
         return _core.add_contours_array(x, y, z, name)
 
-    def read_areas(self, path, name):
+    def read_areas(self: Any, path: Any, name: Any) -> Any:
         """Loads polygon areas from a text file under the given name."""
         return area_read(path, name)
 
-    def read_points(self, path, name, weights=None, **columns):
+    def read_points(self: Any, path: Any, name: Any, weights: Any=None, **columns: Any) -> Any:
         """Loads scattered points from a columned text file.
 
         Extra keyword arguments are passed on to :func:`pnts_read`, so
@@ -490,19 +491,19 @@ class Session:
                 % (name, len(weights)))
         return result
 
-    def read_curves(self, path, name):
+    def read_curves(self: Any, path: Any, name: Any) -> Any:
         """Loads 2D curves from a columned text file."""
         return curv_read(path, name)
 
-    def read_contours(self, path, name):
+    def read_contours(self: Any, path: Any, name: Any) -> Any:
         """Loads 3D contours from a columned text file."""
         return cntr_read(path, name)
 
-    def grid(self, start_x, end_x, step_x, start_y, end_y, step_y, name=None):
+    def grid(self: Any, start_x: Any, end_x: Any, step_x: Any, start_y: Any, end_y: Any, step_y: Any, name: Any=None) -> Any:
         """Creates the target grid; all rules are defined on it."""
         return grid_get(start_x, end_x, step_x, start_y, end_y, step_y, name)
 
-    def grid_auto(self, step_x=0, step_y=0, percent=2, name=None):
+    def grid_auto(self: Any, step_x: Any=0, step_y: Any=0, percent: Any=2, name: Any=None) -> Any:
         """Creates the target grid over the bounds of the loaded data.
 
         This is the historical ``grid`` command; :meth:`grid` is ``grid_get``.  With
@@ -511,28 +512,28 @@ class Session:
         """
         return self._call(_core.grid, step_x, step_y, percent, name)
 
-    def area(self, value, name=_ANY):
+    def area(self: Any, value: Any, name: Any=_ANY) -> Any:
         """Rule: the surface equals `value` inside the area.
 
         `value` may be the string "undef" to leave the area undefined.
         """
         return area(value, name)
 
-    def area_add(self, value, weight, name=_ANY):
+    def area_add(self: Any, value: Any, weight: Any, name: Any=_ANY) -> Any:
         """Like :meth:`area`, but with a weight, added to the previous rule."""
         return area_add(value, weight, name)
 
-    def completer(self, d1=1, d2=2, alpha=0, w=1):
+    def completer(self: Any, d1: Any=1, d2: Any=2, alpha: Any=0, w: Any=1) -> Any:
         """Rule: the surface should tend to be constant or a plane."""
         return completer(d1, d2, alpha, w)
 
-    def add_surface(self, values_array, start_x, step_x, start_y, step_y,
-                    name):
+    def add_surface(self: Any, values_array: Any, start_x: Any, step_x: Any, start_y: Any, step_y: Any,
+                    name: Any) -> Any:
         """Registers a (count_y, count_x) float64 array as a named surface."""
         return add_surface(values_array, start_x, step_x, start_y, step_y,
                            name)
 
-    def solve(self):
+    def solve(self: Any) -> Any:
         """Runs the gridding algorithm.
 
         ``Session(serial=True)`` forces this task's internal pool to one worker
@@ -549,16 +550,16 @@ class Session:
         finally:
             init_threads(previous)
 
-    def rule_report(self):
+    def rule_report(self: Any) -> Any:
         """Ordered gridding rules, their types and attached conditions."""
         rules = _core.functionals_info()
         return {"count": len(rules), "rules": rules}
 
-    def save(self, path, name=_ANY):
+    def save(self: Any, path: Any, name: Any=_ANY) -> Any:
         """Saves a surface to a surfit data file."""
         return surf_save(path, name)
 
-    def __getattr__(self, name):
+    def __getattr__(self: Any, name: Any) -> Any:
         """Delegates any core command or module helper, so ``task.points(...)``
         works like ``points(...)`` and ``task.surf_names()`` like
         ``surf_names()``.
@@ -572,27 +573,27 @@ class Session:
         raise AttributeError("%r object has no attribute %r"
                              % (type(self).__name__, name))
 
-    def names(self):
+    def names(self: Any) -> Any:
         """Names of the surfaces in memory."""
         return surf_names()
 
-    def surf_index(self, pattern=_ANY):
+    def surf_index(self: Any, pattern: Any=_ANY) -> Any:
         """Index of the first surface matching `pattern`, or -1."""
         return surf_index(pattern)
 
-    def values(self, pattern=None):
+    def values(self: Any, pattern: Any=None) -> Any:
         """Values of a surface; without a pattern, the most recent one."""
         return values(pattern)
 
-    def residuals(self, x, y, z, weights=None, surface=None):
+    def residuals(self: Any, x: Any, y: Any, z: Any, weights: Any=None, surface: Any=None) -> Any:
         """Residual statistics of sample points against the result."""
         return _session_residuals(self, x, y, z, weights, surface)
 
-    def outliers(self, x, y, z, weights=None, surface=None, threshold=3.5):
+    def outliers(self: Any, x: Any, y: Any, z: Any, weights: Any=None, surface: Any=None, threshold: Any=3.5) -> Any:
         """Flags residuals farther than ``threshold`` MADs from the median."""
         return _session_outliers(self, x, y, z, weights, surface, threshold)
 
-    def quality_attributes(self, x, y, weights=None, surface=None):
+    def quality_attributes(self: Any, x: Any, y: Any, weights: Any=None, surface: Any=None) -> Any:
         """Per-node support: sample count, weights and distances to data."""
         position = (_core.surf_count() - 1 if surface is None
                     else self.surf_index(surface))
@@ -604,8 +605,8 @@ class Session:
         attributes["extent"] = _core.surf_extent(position)
         return attributes
 
-    def diagnostic_points(self, x, y, z, weights=None, surface=None,
-                          threshold=3.5):
+    def diagnostic_points(self: Any, x: Any, y: Any, z: Any, weights: Any=None, surface: Any=None,
+                          threshold: Any=3.5) -> Any:
         """Typed point diagnostics (used/outlier/undefined/outside/zero)."""
         position = (_core.surf_count() - 1 if surface is None
                     else self.surf_index(surface))
@@ -615,8 +616,8 @@ class Session:
                                  _core.surf_extent(position),
                                  x, y, z, weights, threshold)
 
-    def save_diagnostics(self, path, x, y, z, weights=None, surface=None,
-                         threshold=3.5):
+    def save_diagnostics(self: Any, path: Any, x: Any, y: Any, z: Any, weights: Any=None, surface: Any=None,
+                         threshold: Any=3.5) -> Any:
         """Write typed point diagnostics as GeoJSON or CSV."""
         import csv
         import json
@@ -646,8 +647,8 @@ class Session:
             return path
         raise ValueError("diagnostics path must end in .geojson/.json or .csv")
 
-    def report(self, x, y, z, weights=None, surface=None, threshold=3.5,
-               sources=None):
+    def report(self: Any, x: Any, y: Any, z: Any, weights: Any=None, surface: Any=None, threshold: Any=3.5,
+               sources: Any=None) -> Any:
         """Returns a JSON-ready quality summary for the latest surface.
 
         ``sources`` is an optional path or path -> SHA-256 mapping.  It is
@@ -657,7 +658,7 @@ class Session:
         return quality_report(self, x, y, z, weights, surface, threshold,
                               sources)
 
-    def save_geotiff(self, path, crs=None, surface=None, metadata=None):
+    def save_geotiff(self: Any, path: Any, crs: Any=None, surface: Any=None, metadata: Any=None) -> Any:
         """Writes the latest surface as a GeoTIFF (GDAL optional).
 
         Without an explicit ``crs`` the task's metadata ``crs`` is used.  The
@@ -677,8 +678,8 @@ class Session:
                             _core.surf_extent(position), crs,
                             metadata=metadata)
 
-    def save_report(self, path, x, y, z, weights=None, surface=None,
-                    threshold=3.5, sources=None):
+    def save_report(self: Any, path: Any, x: Any, y: Any, z: Any, weights: Any=None, surface: Any=None,
+                    threshold: Any=3.5, sources: Any=None) -> Any:
         """Writes the quality summary as JSON next to the map."""
         import json
 
@@ -689,16 +690,16 @@ class Session:
             stream.write("\n")
         return path
 
-    def viewer(self, **kwargs):
+    def viewer(self: Any, **kwargs: Any) -> Any:
         """Self-contained HTML page for the result surface."""
         return viewer(**kwargs)
 
-    def save_viewer(self, path, **kwargs):
+    def save_viewer(self: Any, path: Any, **kwargs: Any) -> Any:
         """Writes that page to ``path``."""
         return save_viewer(path, **kwargs)
 
 
-def _reexport_commands():
+def _reexport_commands() -> Any:
     """Makes every compiled command available under its engine name.
 
     Names already defined above win, so the richer Python helpers stay in
@@ -711,7 +712,7 @@ def _reexport_commands():
         globals()[name] = getattr(_core, name)
 
 
-def _activating(function):
+def _activating(function: Any) -> Any:
     """Wraps a Session method so it installs the task's state first.
 
     The whole activate-and-call pair is under the task's lock: another call on
@@ -720,7 +721,7 @@ def _activating(function):
     are thread-local.
     """
     @functools.wraps(function)
-    def wrapper(self, *args, **kwargs):
+    def wrapper(self: Any, *args: Any, **kwargs: Any) -> Any:
         with self._lock:
             self._activate()
             result = function(self, *args, **kwargs)
@@ -729,7 +730,7 @@ def _activating(function):
     return wrapper
 
 
-def _wrap_session_methods():
+def _wrap_session_methods() -> Any:
     """Applies the state switch to every public Session method.
 
     Doing it here rather than by hand means a method added later cannot forget

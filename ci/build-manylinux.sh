@@ -55,10 +55,7 @@ docker run --rm \
         echo "==> skip $py (not in image; available: $(ls /opt/python 2>/dev/null | tr "\n" " "))"
         continue
       fi
-      case "$py" in
-        cp38*|cp39*) SB="scikit-build-core<0.11"; PB="pybind11<3" ;;
-        *) SB="scikit-build-core"; PB="pybind11" ;;
-      esac
+      SB="scikit-build-core>=0.11"; PB="pybind11"
       echo "==> $py"
       "$P/pip" install -q --upgrade pip
       "$P/pip" install -q "$SB" "$PB" auditwheel

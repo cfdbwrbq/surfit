@@ -42,8 +42,9 @@ code can still contain errors, and the software is provided under GPL-2
   legal author.
 - It does not change the licence. The repository is distributed under
   GPL-2.0-only; the vendored CDT triangulation in
-  `src/surfit/src/third_party/cdt/` keeps its MPL-2.0 notices, but it has no
-  commercial-use restriction.
+  `src/surfit/src/third_party/cdt/` keeps its MPL-2.0 notices and remains
+  MPL-2.0 Covered Software. See `THIRD_PARTY_LICENSES.md`; no combined-work
+  compatibility conclusion is made here.
 
 ## If you find a problem
 

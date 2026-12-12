@@ -14,10 +14,11 @@ files keep their own copyright and license headers.
 - Full license: `src/surfit/src/third_party/cdt/LICENSE`
 
 The CDT files carry MPL-2.0 headers and are not marked “Incompatible With
-Secondary Licenses”. As part of this GPL-2.0-only larger work, those files are
-made available under the MPL-2.0 and also under GPL-2.0-only in accordance with
-MPL-2.0 section 3.3. The source is available in this repository and from the
-upstream URL above.
+Secondary Licenses”. They remain MPL-2.0 Covered Software: the source notices
+and file-level obligations apply. MPL-2.0 section 3.3 is relevant to combining
+them with a larger work, but this inventory does not determine whether a
+combined GPL-2.0-only distribution satisfies both licenses. The source is
+available in this repository and from the upstream URL above.
 
 ### `predicates.h`
 

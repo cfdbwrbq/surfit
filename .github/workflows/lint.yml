@@ -2,9 +2,21 @@ name: lint
 
 on:
   push:
-    paths-ignore: ["workbench/**"]
+    paths:
+      - "src/pysurfit/python/**"
+      - "docs/check_docs.py"
+      - "docs/conf.py"
+      - "ci/**"
+      - "pyproject.toml"
+      - ".github/workflows/lint.yml"
   pull_request:
-    paths-ignore: ["workbench/**"]
+    paths:
+      - "src/pysurfit/python/**"
+      - "docs/check_docs.py"
+      - "docs/conf.py"
+      - "ci/**"
+      - "pyproject.toml"
+      - ".github/workflows/lint.yml"
 
 permissions:
   contents: read

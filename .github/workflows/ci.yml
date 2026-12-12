@@ -2,9 +2,27 @@ name: ci
 
 on:
   push:
-    paths-ignore: ["workbench/**"]
+    paths:
+      - "src/**"
+      - "examples/**"
+      - "ci/**"
+      - "CMakeLists.txt"
+      - "pyproject.toml"
+      - "README.md"
+      - "LICENSE"
+      - "THIRD_PARTY_LICENSES.md"
+      - ".github/workflows/ci.yml"
   pull_request:
-    paths-ignore: ["workbench/**"]
+    paths:
+      - "src/**"
+      - "examples/**"
+      - "ci/**"
+      - "CMakeLists.txt"
+      - "pyproject.toml"
+      - "README.md"
+      - "LICENSE"
+      - "THIRD_PARTY_LICENSES.md"
+      - ".github/workflows/ci.yml"
 
 jobs:
   check:

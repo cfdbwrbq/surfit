@@ -4,9 +4,15 @@ on:
   workflow_dispatch:
   push:
     branches: [master]
-    paths-ignore:
-      - ".github/workflows/**"
+    paths:
+      - "src/**"
+      - "CMakeLists.txt"
+      - "pyproject.toml"
+      - "README.md"
+      - "LICENSE"
+      - "THIRD_PARTY_LICENSES.md"
       - "ci/build-manylinux.sh"
+      - ".github/workflows/wheels.yml"
 
 permissions:
   contents: read

@@ -3,9 +3,21 @@ name: sanitizers
 on:
   push:
     branches: [master]
-    paths-ignore: ["workbench/**"]
+    paths:
+      - "src/**"
+      - "examples/**"
+      - "ci/**"
+      - "CMakeLists.txt"
+      - "pyproject.toml"
+      - ".github/workflows/sanitizers.yml"
   pull_request:
-    paths-ignore: ["workbench/**"]
+    paths:
+      - "src/**"
+      - "examples/**"
+      - "ci/**"
+      - "CMakeLists.txt"
+      - "pyproject.toml"
+      - ".github/workflows/sanitizers.yml"
   workflow_dispatch:
 
 permissions:

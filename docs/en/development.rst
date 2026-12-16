@@ -176,6 +176,7 @@ Testing
      - a plane, a Gaussian and a sinusoid are sampled, solved and compared with
        the known truth, including a held-out 30% of the points; this is an
        accuracy/bias check, not a parity check
+
 Name matching
 -------------
 

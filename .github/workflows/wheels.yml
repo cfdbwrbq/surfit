@@ -6,7 +6,6 @@ on:
     branches: [master]
     paths:
       - "src/**"
-      - "CMakeLists.txt"
       - "pyproject.toml"
       - "README.md"
       - "LICENSE"
@@ -33,3 +32,4 @@ jobs:
         with:
           name: surfit-manylinux
           path: dist/manylinux2014/*.whl
+          if-no-files-found: error

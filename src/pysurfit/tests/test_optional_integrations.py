@@ -48,6 +48,8 @@ def layer(value):
 
 def main():
     if not _optional():
+        if os.environ.get("SURFIT_REQUIRE_OPTIONAL") == "1":
+            raise AssertionError("optional dependencies are required in this run")
         print("SKIP: optional dependencies are not installed")
         return
 

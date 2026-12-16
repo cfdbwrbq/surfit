@@ -4,9 +4,10 @@ on:
   push:
     paths:
       - "src/**"
+      - "docs/**"
+      - ".agents/skills/surfit/**"
       - "examples/**"
       - "ci/**"
-      - "CMakeLists.txt"
       - "pyproject.toml"
       - "README.md"
       - "LICENSE"
@@ -15,9 +16,10 @@ on:
   pull_request:
     paths:
       - "src/**"
+      - "docs/**"
+      - ".agents/skills/surfit/**"
       - "examples/**"
       - "ci/**"
-      - "CMakeLists.txt"
       - "pyproject.toml"
       - "README.md"
       - "LICENSE"
@@ -62,6 +64,8 @@ jobs:
       - name: check
         env:
           PYTHON: python
+          SURFIT_REQUIRE_JS: "1"
+          SURFIT_REQUIRE_OPTIONAL: "1"
         run: ci/check.sh
 
       - name: upload test and coverage reports
@@ -73,11 +77,6 @@ jobs:
             build-ci/junit.xml
             build-ci/coverage.xml
           if-no-files-found: ignore
-
-      - name: optional integrations
-        env:
-          SURFIT_BIN: ${{ github.workspace }}/build-ci/bin
-        run: python src/pysurfit/tests/test_optional_integrations.py
 
       - name: keep the build log
         if: failure()

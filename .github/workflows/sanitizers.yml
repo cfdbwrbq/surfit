@@ -7,7 +7,6 @@ on:
       - "src/**"
       - "examples/**"
       - "ci/**"
-      - "CMakeLists.txt"
       - "pyproject.toml"
       - ".github/workflows/sanitizers.yml"
   pull_request:
@@ -15,7 +14,6 @@ on:
       - "src/**"
       - "examples/**"
       - "ci/**"
-      - "CMakeLists.txt"
       - "pyproject.toml"
       - ".github/workflows/sanitizers.yml"
   workflow_dispatch:

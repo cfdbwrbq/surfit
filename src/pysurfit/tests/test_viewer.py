@@ -9,10 +9,10 @@ Rendering proper needs a browser, but three things can be checked here:
 
 The last one is what catches a map that would come out empty or unlabelled.
 
-The two node checks are skipped unless d3 and jsdom are installed next to the
-checkout::
+The two node checks are skipped unless d3 and jsdom are installed in the
+`js-test/node_modules` directory of the checkout or its parent::
 
-    mkdir -p ../js-test && cd ../js-test && npm install d3 jsdom
+    mkdir -p js-test && cd js-test && npm install d3 jsdom
 """
 
 import base64
@@ -27,7 +27,10 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
-NODE_MODULES = os.path.join(os.path.dirname(REPO), "js-test", "node_modules")
+NODE_MODULES = (
+    os.path.join(REPO, "js-test", "node_modules"),
+    os.path.join(os.path.dirname(REPO), "js-test", "node_modules"),
+)
 sys.path.insert(0, os.environ.get("SURFIT_BIN",
                                   os.path.join(os.path.dirname(REPO), "build-cpp", "bin")))
 
@@ -43,9 +46,10 @@ def js_environment():
     except (OSError, subprocess.CalledProcessError):
         return None
     needed = ("d3", "jsdom")
-    if not all(os.path.isdir(os.path.join(NODE_MODULES, name)) for name in needed):
-        return None
-    return NODE_MODULES
+    for candidate in NODE_MODULES:
+        if all(os.path.isdir(os.path.join(candidate, name)) for name in needed):
+            return candidate
+    return None
 
 
 def run_node(script, modules, *args, stdin=None):
@@ -171,6 +175,12 @@ def main():
     values, extent = sample()
     test_payload_round_trip(values, extent)
     test_shape_mismatch_is_reported(values, extent)
+    if js_environment() is None:
+        if os.environ.get("SURFIT_REQUIRE_JS") == "1":
+            print("FAIL: node, d3 and jsdom are required in this run")
+            return 1
+        print("SKIP: node, d3 or jsdom are not installed")
+        return 0
     print("payload round trip: PASS")
     print("shape mismatch:     PASS")
     print("contour layers:     %s" % test_layers(values, extent))

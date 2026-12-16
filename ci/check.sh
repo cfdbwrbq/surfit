@@ -70,9 +70,6 @@ run fuzz "$PYTHON" "$TESTS/fuzz_loaders.py" --cases 24
 step "test scripts through pytest with coverage"
 run coverage "$HERE/ci/check-coverage.sh"
 
-step "quality workflow example"
-run quality-example "$PYTHON" "$HERE/examples/python/quality_workflow.py"
-
 step "the documentation trees are in step"
 run documentation "$PYTHON" "$HERE/docs/check_docs.py"
 
@@ -93,10 +90,12 @@ fi
 
 step "a wheel that installs and solves"
 WHEEL_TARGET="$BUILD/wheel-install"
-rm -rf "$HERE/dist" "$WHEEL_TARGET"
-if "$PYTHON" -m pip wheel "$HERE" -w "$HERE/dist" --no-deps > "$BUILD/wheel.log" 2>&1; then
+WHEEL_DIST="$BUILD/wheel-dist"
+rm -rf "$WHEEL_DIST" "$WHEEL_TARGET"
+mkdir -p "$WHEEL_DIST"
+if "$PYTHON" -m pip wheel "$HERE" -w "$WHEEL_DIST" --no-deps > "$BUILD/wheel.log" 2>&1; then
     if "$PYTHON" -m pip install --no-deps --target "$WHEEL_TARGET" \
-            "$HERE"/dist/*.whl >> "$BUILD/wheel.log" 2>&1; then
+            "$WHEEL_DIST"/*.whl >> "$BUILD/wheel.log" 2>&1; then
         # No LD_LIBRARY_PATH: the wheel has to find its own libraries.
         if env -u LD_LIBRARY_PATH PYTHONPATH="$WHEEL_TARGET" \
                 "$PYTHON" "$HERE/ci/wheel_smoke.py" "$WHEEL_TARGET"; then

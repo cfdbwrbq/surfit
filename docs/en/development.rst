@@ -176,11 +176,6 @@ Testing
      - a plane, a Gaussian and a sinusoid are sampled, solved and compared with
        the known truth, including a held-out 30% of the points; this is an
        accuracy/bias check, not a parity check
-   * - ``python3 gil_check.py``
-     - the solve really releases the GIL
-   * - ``python3 stress_check.py``
-     - repeated runs in one process do not leak
-
 Name matching
 -------------
 

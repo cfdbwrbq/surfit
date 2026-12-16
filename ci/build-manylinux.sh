@@ -52,10 +52,10 @@ docker run --rm \
     for py in $PYTHONS; do
       P=/opt/python/$py/bin
       if [ ! -x "$P/python" ]; then
-        echo "==> skip $py (not in image; available: $(ls /opt/python 2>/dev/null | tr "\n" " "))"
-        continue
+        echo "ERROR: $py is not in the image; available: $(ls /opt/python 2>/dev/null | tr "\n" " ")" >&2
+        exit 1
       fi
-      SB="scikit-build-core>=0.11"; PB="pybind11"
+      SB="scikit-build-core>=0.11"; PB="pybind11>=2.11"
       echo "==> $py"
       "$P/pip" install -q --upgrade pip
       "$P/pip" install -q "$SB" "$PB" auditwheel
@@ -77,4 +77,10 @@ docker run --rm \
     chown -R "$HOST_UID:$HOST_GID" "/work/dist/$OUT"
   '
 
+expected=$(printf '%s\n' $PYTHONS | wc -l)
+count=$(find "$REPO/dist/$OUT" -maxdepth 1 -name 'surfit-*.whl' | wc -l)
+if [ "$count" -ne "$expected" ]; then
+  echo "ERROR: expected $expected wheels for $PYTHONS, found $count" >&2
+  exit 1
+fi
 ls -lh "$REPO/dist/$OUT"

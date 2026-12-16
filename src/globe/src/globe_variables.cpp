@@ -56,8 +56,8 @@ static bool globe_manager_registered() {
 
 void globe_init_variables() {
 
-	// Idempotent: the Tcl plugin, the Python module and an embedding may each
-	// call it, and only one globe manager may exist.
+	// Idempotent: the Python module and an embedding may each call it, and
+	// only one globe manager may exist.
 	if (globe_manager_registered())
 		return;
 

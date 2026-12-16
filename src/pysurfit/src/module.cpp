@@ -1,11 +1,10 @@
 /*------------------------------------------------------------------------------
  *	Python bindings for the surfit core (stage L1).
  *
- *	This module reuses the existing C++ API layer -- the same free functions
- *	that SWIG turns into Tcl commands -- so the Python and Tcl front ends
- *	drive exactly the same code path.  Whatever is Tcl-ish about that layer
- *	(name globs, the global data manager, the single global grid) is a known
- *	L1/L2 refactoring target, see PORT_TO_PYTHON.md.
+ *	This module binds the existing C++ API layer directly.  The historical Tcl
+ *	front end was removed in 3.8; command names and argument conventions remain
+ *	for compatibility.  The global data manager and single global grid are
+ *	legacy parts of the engine, not a second front end.
  *
  *	Licensed under the GNU General Public License, version 2, like the rest
  *	of surfit.
@@ -509,25 +508,23 @@ PYBIND11_MODULE(_surfit, m) {
 	// a separate shared library.
 	ensure_io_manager();
 
-	// The DEM and freeflow modules, which the Tcl front end loads as the
-	// plugins libglobe.so and libfreeflow.so.  Their init functions announce
-	// themselves in the log the way the plugins do; a Python import stays
-	// quiet, so the announcement is filtered, exactly like the licence
-	// banner surfit_init_variables() would print.
+	// The DEM and freeflow libraries correspond to the historical libglobe.so
+	// and libfreeflow.so plugins.  Their init functions announce themselves in
+	// the log; a Python import stays quiet, so the announcement is filtered,
+	// exactly like the licence banner surfit_init_variables() would print.
 	surfit::loglevel = LOG_SILENT;
 	bind_globe(m);
 	bind_freeflow(m);
 
-	// The Tcl front end runs surfit_init_variables() when the module loads,
-	// which calls log_open() and so raises the level to LOG_WARNING.  Python
-	// does not run it, and the core's own default (LOG_MESSAGE) would hide
-	// warnings and errors - and, because writelog() returns early when a
+	// The removed Tcl front end ran surfit_init_variables() when the module
+	// loaded, which called log_open() and raised the level to LOG_WARNING.
+	// Python does not run it, and the core's own default (LOG_MESSAGE) would
+	// hide warnings and errors - and, because writelog() returns early when a
 	// message is filtered, it would also suppress the exception that
-	// stop_on_error raises for an error.  Start where the Tcl side starts.
+	// stop_on_error raises for an error.  Keep the historical log level.
 	surfit::loglevel = LOG_WARNING;
 
-	// The default level is the one the SWIG interface declares for Tcl
-	// (src/tclsurfit/src/fileio.i: `int level = 3`).
+	// The default level matches the historical SWIG interface (`int level = 3`).
 	// NB: the log levels are macros, so LOG_WARNING cannot be namespace-qualified.
 	m.def("log_open", [](int level, const std::string & path) {
 		return surfit::log_open(level, path.empty() ? NULL : path.c_str());
@@ -1788,9 +1785,9 @@ PYBIND11_MODULE(_surfit, m) {
 	}, py::arg("path"));
 
 	// ---- surfit_io: file formats -------------------------------------------
-	// These are the commands of the libsurfit_io plugin.  Defaults follow the
-	// SWIG interface file, which is what the Tcl front end uses: loaders take
-	// an optional name (NULL derives it from the file), savers default to "*".
+	// These are the commands of the libsurfit_io library.  Defaults follow the
+	// historical command interface: loaders take an optional name (NULL derives
+	// it from the file), savers default to "*".
 
 #define SURFIT_IO_LOAD(command)                                                \
 	m.def(#command, [](const std::string & path, py::object name) {            \

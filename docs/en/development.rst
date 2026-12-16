@@ -164,8 +164,9 @@ Testing
        byte-flipped inputs in isolated processes; a case passes on a normal
        result or a Python exception, but a crash or timeout fails the gate
    * - ``python3 src/pysurfit/tests/test_realworld.py``
-     - the eight realworld corpora run as live Python traces in temporary
-       directories; no Tcl, no fixed golden hashes, numeric output is checked
+     - seven realworld corpora plus the aggregate ``run_all`` case run as live
+       Python traces in temporary directories; no Tcl, no fixed golden hashes,
+       numeric output is checked
    * - ``python3 src/pysurfit/tests/test_stress_sessions.py``
      - four Sessions solve repeatedly in a four-thread pool, keep distinct
        results, can be closed independently, and leave no worker state behind
@@ -216,7 +217,7 @@ coverage.  CI installs coverage and publishes both reports.
 Continuous integration
 ----------------------
 
-``ci/check.sh`` builds from scratch in ``build-ci`` and runs every check: the
+``ci/check.sh`` builds in ``build-ci`` and runs every check: the
 Python test suite, the golden traces, the eight live realworld Python corpora,
 the Python examples, the physics and invariance checks, the multi-Session
 stress test, the viewer, the documentation (the two trees against each other and
@@ -459,8 +460,9 @@ strict.  The realworld outputs first try a byte-identical hash, then compare a
 portable numeric signature: shape, defined count, min, max and mean for
 ``.dat``/``.grd`` grids, and numeric-only ``.txt`` files.  Grids use
 ``rtol=1e-3``/``atol=1e-6``; histogram-style numeric text uses
-``rtol=5e-3``/``atol=1e-3``.  Seven realworld groups are strict;
-``example3__group`` keeps a textual ``faults.bln`` file and remains a WARN gate.
+``rtol=5e-3``/``atol=1e-3``.  Six realworld groups are strict;
+``example3__group`` keeps a textual ``faults.bln`` file and remains a WARN gate;
+``run_all`` is strict.
 The large reference directories are not stored in the repository.
 
 Known issues

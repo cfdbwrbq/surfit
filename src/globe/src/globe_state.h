@@ -7,8 +7,8 @@
  *	values at a time.  A host that keeps several tasks alive gives each one a
  *	globe_state: create one with the task, install it before the task's calls,
  *	and release it with the task.  The library keeps its own origin state for
- *	the calls that run outside a task, which is what the Tcl front end and the
- *	module-level Python functions use.
+ *	the calls that run outside a task, which is what the module-level Python
+ *	functions use.
  *
  *	Licensed under the GNU General Public License, version 2, like the rest of
  *	surfit.

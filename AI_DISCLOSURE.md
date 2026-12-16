@@ -24,7 +24,9 @@ The port is checked against recorded references wherever possible:
 - 54 Python examples are run as standalone programs;
 - `ci/check.sh` runs the Python suite, the documentation build and the wheel
   checks;
-- the manylinux wheels are installed and exercised on CPython 3.9–3.13.
+- manylinux wheels are built and uploaded for CPython 3.9–3.13; the install
+  smoke test in `ci/check.sh` runs for the local interpreter, not for every
+  wheel in the matrix.
 
 The Tcl front end and its examples were removed in 3.8; the 3.7.x line remains
 available for anyone who still needs that interface.

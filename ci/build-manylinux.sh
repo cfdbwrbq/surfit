@@ -55,10 +55,10 @@ docker run --rm \
         echo "ERROR: $py is not in the image; available: $(ls /opt/python 2>/dev/null | tr "\n" " ")" >&2
         exit 1
       fi
-      SB="scikit-build-core>=0.11"; PB="pybind11>=2.11"
+      SB="scikit-build-core>=0.11"; PB="pybind11>=2.11"; AW="auditwheel>=5,<7"
       echo "==> $py"
       "$P/pip" install -q --upgrade pip
-      "$P/pip" install -q "$SB" "$PB" auditwheel
+      "$P/pip" install -q "$SB" "$PB" "$AW"
       rm -rf "/tmp/wheels-$py"
       "$P/pip" wheel . --no-deps --no-build-isolation \
         -w "/tmp/wheels-$py" \

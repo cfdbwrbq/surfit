@@ -46,12 +46,12 @@ namespace surfit {
 
 //////
 //
-// Tcl functions and variables
+// Command functions and variables
 //
 //////
 
 /*! 
-\defgroup globe_tcl Tcl commands and variables reference
+\defgroup globe_tcl historical command and variable reference
 */
 
 /*!
@@ -132,4 +132,3 @@ namespace surfit {
 
 
 #endif
-

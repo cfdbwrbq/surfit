@@ -35,12 +35,11 @@ INTEGRATION = {
     "test_geoparquet.py",
     "test_geotiff.py",
     "test_optional_integrations.py",
-    "test_postgis.py",
 }
 OPTIONAL = INTEGRATION | {
     "test_crs.py",
     "test_extensions.py",
-    "test_pyvista.py",
+    "test_postgis.py",
     "test_viewer.py",
 }
 TIMEOUT_SECONDS = 1800

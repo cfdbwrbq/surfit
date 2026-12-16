@@ -55,8 +55,8 @@ static bool freeflow_manager_registered() {
 
 void freeflow_init_variables() {
 
-	// Idempotent: the Tcl plugin, the Python module and an embedding may each
-	// call it, and only one freeflow manager may exist.
+	// Idempotent: the Python module and an embedding may each call it, and
+	// only one freeflow manager may exist.
 	if (freeflow_manager_registered())
 		return;
 

@@ -3,7 +3,19 @@ name: docs
 on:
   push:
     branches: [master]
-    paths-ignore: ["workbench/**"]
+    paths:
+      - "docs/**"
+      - "README.md"
+      - "README.ru.md"
+      - "README.zh.md"
+      - ".github/workflows/docs.yml"
+  pull_request:
+    paths:
+      - "docs/**"
+      - "README.md"
+      - "README.ru.md"
+      - "README.zh.md"
+      - ".github/workflows/docs.yml"
   workflow_dispatch:
 
 permissions:
@@ -32,6 +44,8 @@ jobs:
       - id: pages
         uses: actions/configure-pages@v5
         continue-on-error: true
+      - name: check documentation trees
+        run: python3 docs/check_docs.py
       - name: build English and Russian docs
         run: docs/build.sh
       - uses: actions/upload-pages-artifact@v3
@@ -39,7 +53,7 @@ jobs:
           path: docs/_build/html
 
   deploy:
-    if: needs.build.outputs.pages == 'true'
+    if: github.event_name == 'push' && needs.build.outputs.pages == 'true'
     needs: build
     runs-on: ubuntu-24.04
     environment:

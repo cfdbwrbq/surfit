@@ -11,12 +11,28 @@ BUILD=${BUILD_DIR:-$HERE/build-ci}
 PYTHON=${PYTHON:-python3}
 SURFIT_BIN=${SURFIT_BIN:-$BUILD/bin}
 COVERAGE_FILE=${COVERAGE_FILE:-$BUILD/.coverage}
+COVERAGE_RC="$BUILD/coverage.rc"
+SOURCE_DIR=$(cd "$SURFIT_BIN/surfit" && pwd)
+cat > "$COVERAGE_RC" <<EOF
+[run]
+source = $SOURCE_DIR
+parallel = True
+branch = False
+
+[paths]
+source =
+    $SOURCE_DIR
+    $HERE/src/pysurfit/python/surfit
+
+[report]
+show_missing = True
+skip_empty = True
+EOF
 export SURFIT_BIN COVERAGE_FILE
-export COVERAGE_PROCESS_START="$HERE/.coveragerc"
+export COVERAGE_PROCESS_START="$COVERAGE_RC"
 if ! "$PYTHON" -m coverage --version >/dev/null 2>&1; then
-    echo "SKIP coverage: coverage is not installed; run pytest without it"
-    exec "$PYTHON" -m pytest -q "$HERE/ci/pytest_scripts.py" \
-        --junitxml="$BUILD/junit.xml"
+    echo "FAILED: coverage is not installed; pip install coverage" >&2
+    exit 1
 fi
 
 PYTHONPATH="$HERE/ci/coverage_sitecustomize:$SURFIT_BIN${PYTHONPATH:+:$PYTHONPATH}"

@@ -6,7 +6,7 @@
  *	alive can give each one its own globe_state: the state is created by the
  *	task, installed before its calls and released with it.  The library keeps
  *	one state of its own for the commands that run outside any task, which is
- *	what the Tcl front end and the module-level Python functions use.
+ *	what the module-level Python functions and other direct callers use.
  *
  *	The display flag and the installed container pointer are thread_local, like
  *	the engine's own globals: each thread installs the task it is working on.

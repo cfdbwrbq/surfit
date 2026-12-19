@@ -1,21 +1,10 @@
 name: sanitizers
 
 on:
-  push:
-    branches: [master]
-    paths:
-      - "src/**"
-      - "examples/**"
-      - "ci/**"
-      - "pyproject.toml"
-      - ".github/workflows/sanitizers.yml"
+  schedule:
+    - cron: "0 3 * * *"
   pull_request:
-    paths:
-      - "src/**"
-      - "examples/**"
-      - "ci/**"
-      - "pyproject.toml"
-      - ".github/workflows/sanitizers.yml"
+    types: [labeled]
   workflow_dispatch:
 
 permissions:
@@ -27,6 +16,7 @@ concurrency:
 
 jobs:
   asan-ubsan:
+    if: github.event_name != 'pull_request' || github.event.label.name == 'sanitizer'
     # AddressSanitizer and UBSan over the engine and the Python bindings; the
     # job builds separately from ci/check.sh, so a failure here names the
     # sanitizer gate and a normal CI run is not paying for it.

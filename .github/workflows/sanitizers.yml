@@ -2,7 +2,7 @@ name: sanitizers
 
 on:
   schedule:
-    - cron: "0 3 * * *"
+    - cron: "0 3 * * 0"
   pull_request:
     types: [labeled]
   workflow_dispatch:

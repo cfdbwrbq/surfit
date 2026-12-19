@@ -231,7 +231,7 @@ fuzzer, the golden traces, the Session state tests and the stress test under
 those runtimes.  Any sanitizer report fails the gate.  The ASan process also
 preloads libstdc++ after libasan so C++ exceptions from rejected inputs do not
 trip ASan's ``__cxa_throw`` interceptor.  This is not a per-push gate: the
-sanitizer workflow runs nightly, manually, and on pull requests labeled
+sanitizer workflow runs weekly, manually, and on pull requests labeled
 ``sanitizer``; the fast suite stays in ``ci/check.sh``.  TSan is not part of CI:
 the system Python is not instrumented, and on current kernels it needs a separate build with ASLR
 disabled (``setarch -R``); it is a manual diagnostic, not a stable gate.
